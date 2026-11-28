@@ -6,6 +6,12 @@ export const home: typeof en = {
     body: "Pega una transmisión para ver subtítulos en vivo, o escúchala doblada con la extensión.",
     orTry: "O prueba una",
   },
+  promo: {
+    title: "Mira Heard en acción",
+    body: "Subtítulos en vivo, una transcripción con búsqueda y doblaje, en cualquier video de tu navegador.",
+    videoTitle: "Presentamos Heard",
+    play: "Reproducir el video de presentación de Heard",
+  },
   examples: {
     msRachel: "Aprendizaje infantil en vivo",
     skyNews: "Noticias en vivo 24/7",

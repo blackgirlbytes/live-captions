@@ -6,6 +6,12 @@ export const home: typeof en = {
     body: "Collez un flux pour le sous-titrer en direct, ou écoutez-le doublé avec l’extension.",
     orTry: "Ou essayez-en un",
   },
+  promo: {
+    title: "Heard en action",
+    body: "Sous-titres en direct, transcription consultable et doublage, sur n’importe quelle vidéo de votre navigateur.",
+    videoTitle: "Découvrez Heard",
+    play: "Lire la vidéo de présentation de Heard",
+  },
   examples: {
     msRachel: "Éveil des tout-petits en direct",
     skyNews: "Infos en direct 24 h/24",

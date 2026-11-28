@@ -6,6 +6,12 @@ export const home: typeof en = {
     body: "Cole uma transmissão para ver legendas ao vivo, ou ouça dublada com a extensão.",
     orTry: "Ou experimente uma",
   },
+  promo: {
+    title: "Veja o Heard em ação",
+    body: "Legendas ao vivo, transcrição pesquisável e dublagem em qualquer vídeo no seu navegador.",
+    videoTitle: "Conheça o Heard",
+    play: "Reproduzir o vídeo de apresentação do Heard",
+  },
   examples: {
     msRachel: "Aprendizado infantil ao vivo",
     skyNews: "Notícias ao vivo 24h",

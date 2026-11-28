@@ -6,6 +6,12 @@ export const home: typeof en = {
     body: "配信を貼り付けるとリアルタイムで字幕が付きます。拡張機能なら吹き替えでも聞けます。",
     orTry: "試してみる",
   },
+  promo: {
+    title: "Heard の使い方を見る",
+    body: "ブラウザのどんな動画にも、ライブ字幕、検索できる文字起こし、吹き替えを。",
+    videoTitle: "Heard のご紹介",
+    play: "Heard の紹介動画を再生",
+  },
   examples: {
     msRachel: "幼児向け学習ライブ",
     skyNews: "24時間ライブニュース",

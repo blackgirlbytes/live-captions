@@ -5,6 +5,12 @@ export const home = {
     body: "Paste a stream for live captions, or hear it dubbed with the extension.",
     orTry: "Or try one",
   },
+  promo: {
+    title: "See Heard in action",
+    body: "Live captions, a searchable transcript and dubbing, on any video in your browser.",
+    videoTitle: "Introducing Heard",
+    play: "Play the Heard intro video",
+  },
   examples: {
     msRachel: "Live toddler learning",
     skyNews: "Live 24/7 news",

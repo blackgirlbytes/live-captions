@@ -6,6 +6,12 @@ export const home: typeof en = {
     body: "Füge einen Stream für Live-Untertitel ein oder hör ihn mit der Erweiterung synchronisiert.",
     orTry: "Oder probier einen aus",
   },
+  promo: {
+    title: "Heard in Aktion",
+    body: "Live-Untertitel, ein durchsuchbares Transkript und Synchronisation für jedes Video in deinem Browser.",
+    videoTitle: "Heard stellt sich vor",
+    play: "Einführungsvideo zu Heard abspielen",
+  },
   examples: {
     msRachel: "Live-Lernen für Kleinkinder",
     skyNews: "Live-Nachrichten rund um die Uhr",
