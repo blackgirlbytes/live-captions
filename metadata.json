@@ -3,9 +3,17 @@
   "checkpoint_id": "01M8HXB35Q7VN6MBJK5RP8ZAQ0",
   "strategy": "manual-commit",
   "branch": "main",
-  "checkpoints_count": 1,
+  "checkpoints_count": 3,
   "files_touched": [
-    "apps/web/src/app/page.tsx"
+    "apps/web/public/promo-poster.jpg",
+    "apps/web/src/app/page.tsx",
+    "apps/web/src/components/PromoVideo.tsx",
+    "apps/web/src/i18n/messages/de/home.ts",
+    "apps/web/src/i18n/messages/en/home.ts",
+    "apps/web/src/i18n/messages/es/home.ts",
+    "apps/web/src/i18n/messages/fr/home.ts",
+    "apps/web/src/i18n/messages/ja/home.ts",
+    "apps/web/src/i18n/messages/pt/home.ts"
   ],
   "sessions": [
     {
@@ -14,18 +22,32 @@
       "compact_transcript": "/0/transcript.jsonl",
       "content_hash": "/0/content_hash.txt",
       "prompt": "/0/prompt.txt"
+    },
+    {
+      "metadata": "/1/metadata.json",
+      "transcript": "/1/full.jsonl",
+      "compact_transcript": "/1/transcript.jsonl",
+      "content_hash": "/1/content_hash.txt",
+      "prompt": "/1/prompt.txt"
     }
   ],
+  "token_usage": {
+    "input_tokens": 40,
+    "cache_creation_tokens": 19870,
+    "cache_read_tokens": 2558999,
+    "output_tokens": 8479,
+    "api_call_count": 18
+  },
   "redaction": {
-    "replacements": 216,
+    "replacements": 297,
     "layers": {
       "betterleaks": 0,
       "connection_string": 0,
       "credential_key": 0,
-      "credential_value": 0,
+      "credential_value": 12,
       "credentialed_uri": 0,
-      "entropy": 182,
-      "key_context": 34,
+      "entropy": 204,
+      "key_context": 81,
       "provider_token": 0,
       "shell_stdin": 0
     }
