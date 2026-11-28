@@ -15,10 +15,10 @@ export function PromoVideo() {
 
   return (
     <section aria-labelledby="promo-title" className="mx-auto mt-16 w-full max-w-5xl sm:mt-20 xl:mt-24 xl:mb-16">
-      <h2 id="promo-title" className="font-display text-3xl font-semibold tracking-[-0.02em] text-balance text-ink-100 sm:text-4xl">
+      <h2 id="promo-title" className="text-center font-display text-3xl font-semibold tracking-[-0.02em] text-balance text-ink-100 sm:text-4xl">
         {t.title}
       </h2>
-      <p className="mt-3 max-w-[36rem] text-[1.0625rem] leading-normal text-pretty text-ink-400">{t.body}</p>
+      <p className="mx-auto mt-3 max-w-[36rem] text-center text-[1.0625rem] leading-normal text-pretty text-ink-400">{t.body}</p>
       <div className="relative mt-8 aspect-video overflow-hidden rounded-2xl bg-ink-900 ring-1 ring-ink-700 sm:rounded-[24px]">
         {playing ? (
           <iframe
