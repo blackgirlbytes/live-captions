@@ -1,0 +1,10 @@
+shouldnt this be centered and not left aligned
+
+<pasted_content id="aa0c">
+See Heard in action
+Live captions, a searchable transcript and dubbing, on any video in your browser.
+</pasted_content id="aa0c">
+
+---
+
+Yes, push it
