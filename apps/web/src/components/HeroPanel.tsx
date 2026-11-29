@@ -94,6 +94,14 @@ export function HeroPanel() {
           {tab === "how" && <HowTab onTry={() => go("home")} />}
           {tab === "privacy" && <PrivacyTab />}
         </div>
+        {/* The other tabs' text is in the HTML too, so search engines and AI crawlers can read it.
+            `hidden` keeps it out of sight, out of the layout and out of the accessibility tree. */}
+        {tab === "home" && (
+          <div hidden>
+            <HowTab onTry={() => go("home")} />
+            <PrivacyTab />
+          </div>
+        )}
       </div>
 
       <a

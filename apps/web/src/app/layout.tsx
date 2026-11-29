@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { I18nProvider } from "@/i18n/I18nProvider";
-import { getLocale, getMessages } from "@/i18n/server";
+import { LLMS_TXT_ALTERNATE, getLocale, getMessages } from "@/i18n/server";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -12,8 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const { common } = await getMessages();
   return {
     metadataBase: new URL(SITE_URL),
-    // Points AI tools at the plain-text summary of the site (https://llmstxt.org).
-    alternates: { types: { "text/markdown": "/llms.txt" } },
+    // Pages with their own canonical replace this, so they add the llms.txt link themselves.
+    alternates: { types: LLMS_TXT_ALTERNATE },
     // The tab just says "Heard" next to the logo; link previews get the descriptive title.
     title: { default: "Heard", template: "%s · Heard" },
     description: common.meta.description,

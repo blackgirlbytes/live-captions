@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LLMS_TXT_ALTERNATE } from "@/i18n/server";
 
 export const metadata: Metadata = {
   title: "Chrome extension privacy policy",
   description: "How the Heard Chrome extension handles tab audio, transcripts, and Deepgram API keys.",
+  // English only, so every ?lang= variant is the same page.
+  alternates: { canonical: "/extension/privacy", types: LLMS_TXT_ALTERNATE },
 };
 
 export default function ExtensionPrivacyPage() {

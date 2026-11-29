@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { HeroDemo } from "@/components/hero-demo/HeroDemo";
 import { HeroPanel } from "@/components/HeroPanel";
 import { PromoVideo } from "@/components/PromoVideo";
 import { StructuredData } from "@/components/StructuredData";
+import { localizedAlternates } from "@/i18n/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { alternates: await localizedAlternates("/") };
+}
 
 /**
  * The home page opens on one screen: a dark stage with the panel on the left (its nav
