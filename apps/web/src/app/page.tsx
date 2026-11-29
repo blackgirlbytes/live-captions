@@ -1,6 +1,7 @@
 import { HeroDemo } from "@/components/hero-demo/HeroDemo";
 import { HeroPanel } from "@/components/HeroPanel";
 import { PromoVideo } from "@/components/PromoVideo";
+import { StructuredData } from "@/components/StructuredData";
 
 /**
  * The home page opens on one screen: a dark stage with the panel on the left (its nav
@@ -15,6 +16,7 @@ export default function Home() {
         <HeroDemo />
       </div>
       <PromoVideo />
+      <StructuredData />
     </main>
   );
 }

@@ -2,18 +2,18 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { getLocale, getMessages } from "@/i18n/server";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 
-// Social sites need absolute image URLs. Set NEXT_PUBLIC_SITE_URL for another domain.
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://live-captions-zeta.vercel.app";
-
 export async function generateMetadata(): Promise<Metadata> {
   const { common } = await getMessages();
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(SITE_URL),
+    // Points AI tools at the plain-text summary of the site (https://llmstxt.org).
+    alternates: { types: { "text/markdown": "/llms.txt" } },
     // The tab just says "Heard" next to the logo; link previews get the descriptive title.
     title: { default: "Heard", template: "%s · Heard" },
     description: common.meta.description,

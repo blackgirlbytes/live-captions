@@ -4,6 +4,8 @@
 
 **Chrome extension:** [Heard in the Chrome Web Store](https://chromewebstore.google.com/detail/bhjajpmmbgcnjpcdffhjnaidldoideia)
 
+**For AI tools:** [llms.txt](https://live-captions-zeta.vercel.app/llms.txt) (overview with links) and [llms-full.txt](https://live-captions-zeta.vercel.app/llms-full.txt) (everything inline). Their text lives in `apps/web/src/lib/llms.ts`; update it when features change.
+
 Heard is an open-source web video player and Chrome extension. They add real-time captions and an interactive transcript to online video using **Deepgram Nova-3** streaming speech-to-text. They don't depend on the video platform's own captions.
 
 - **Web platform** (`apps/web`, Next.js): paste a YouTube or Twitch video or livestream URL and watch it with live captions, plus a searchable transcript with timestamps you can download and click to jump in the video.
