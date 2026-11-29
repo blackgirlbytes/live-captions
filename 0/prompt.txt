@@ -1,0 +1,5 @@
+I want to make this project discoverable by ai..like with an llms.txt and stuff like that
+
+---
+
+Commit the working tree changes with a sensible message.
