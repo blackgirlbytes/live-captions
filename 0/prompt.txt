@@ -1,0 +1,9 @@
+what other things can i do to make this more discoverable by AI..show up in SEO etc
+
+---
+
+do 1, 2, 3, but dont do an FAQ section and make sure 1 is not changing the look of the site
+
+---
+
+Commit the working tree changes with a sensible message.
