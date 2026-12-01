@@ -3,7 +3,7 @@
   "checkpoint_id": "01M8SEZH8D0A8SQW4YGTA158G9",
   "strategy": "manual-commit",
   "branch": "fix/dub-translator-download",
-  "checkpoints_count": 4,
+  "checkpoints_count": 11,
   "files_touched": [
     "apps/extension/entrypoints/sidepanel/App.tsx",
     "packages/shared/src/react/i18n/de.ts",
@@ -20,17 +20,24 @@
       "compact_transcript": "/0/transcript.jsonl",
       "content_hash": "/0/content_hash.txt",
       "prompt": "/0/prompt.txt"
+    },
+    {
+      "metadata": "/1/metadata.json",
+      "transcript": "/1/full.jsonl",
+      "compact_transcript": "/1/transcript.jsonl",
+      "content_hash": "/1/content_hash.txt",
+      "prompt": "/1/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 146,
-    "cache_creation_tokens": 271771,
-    "cache_read_tokens": 13044398,
-    "output_tokens": 102872,
-    "api_call_count": 62
+    "input_tokens": 206,
+    "cache_creation_tokens": 447288,
+    "cache_read_tokens": 15083610,
+    "output_tokens": 106666,
+    "api_call_count": 88
   },
   "redaction": {
-    "replacements": 5,
+    "replacements": 12,
     "layers": {
       "betterleaks": 0,
       "connection_string": 0,
@@ -38,7 +45,7 @@
       "credential_value": 0,
       "credentialed_uri": 0,
       "entropy": 0,
-      "key_context": 5,
+      "key_context": 12,
       "provider_token": 0,
       "shell_stdin": 0
     }
