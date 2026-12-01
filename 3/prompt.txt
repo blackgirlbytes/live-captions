@@ -1,0 +1,5 @@
+whats the path i need to load this into chrome extensions locally
+
+---
+
+how to view hidden folders
