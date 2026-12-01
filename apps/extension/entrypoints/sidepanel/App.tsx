@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { browser } from "wxt/browser";
-import { LOCALES, LOCALE_NAMES, isLocale, languageName, looksLikeDeepgramKey, verifyDeepgramKey, type Locale } from "@heard/shared";
+import {
+  LOCALES,
+  LOCALE_NAMES,
+  isLocale,
+  languageName,
+  looksLikeDeepgramKey,
+  prepareTranslator,
+  verifyDeepgramKey,
+  type Locale,
+  type TranslationIssue,
+} from "@heard/shared";
 import {
   CaptionSettingsForm,
   ChevronDownIcon,
@@ -69,7 +79,6 @@ export default function App() {
   }, [dubbing.enabled]);
   const captionOverride = dubbing.enabled && captionsFollowDub ? dubbing.settings.language : null;
   useEffect(() => setCaptionOverride(captionOverride), [captionOverride, setCaptionOverride]);
-  const langName = ui.language.languageName ?? languageName;
 
   const t = snap.transcript;
   const here = tab?.id !== undefined && snap.tabId === tab.id;
@@ -257,7 +266,7 @@ export default function App() {
               labels={ui.dubbing}
               languageName={ui.language.languageName}
               titleClassName="text-base font-semibold text-ink-100"
-              notice={dubbing.issue?.source ? ui.dubbing.translateIssue(ui.language.pair(langName(dubbing.issue.source), langName(dubbing.issue.target))) : null}
+              notice={dubbing.issue?.source ? <DubTranslateNotice issue={dubbing.issue} ui={ui} /> : null}
             />
           </section>
           <InterfaceLanguageSection t={m} setting={i18n.setting} auto={i18n.auto} onChange={i18n.setLanguage} />
@@ -269,6 +278,47 @@ export default function App() {
         {m.common.privacy}
       </footer>
     </div>
+  );
+}
+
+/**
+ * A dubbed phrase couldn't be translated. When the pair only needs Chrome's one-time model
+ * download, offer it here: with "Detect" as the spoken language the source is only known once
+ * a phrase arrives, so turning dubbing on can't start that download itself.
+ */
+function DubTranslateNotice({ issue, ui }: { issue: TranslationIssue; ui: SharedUiLabels }) {
+  const [progress, setProgress] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setProgress(null);
+    setFailed(false);
+  }, [issue.source, issue.target, issue.kind]);
+  const name = ui.language.languageName ?? languageName;
+  const pair = ui.language.pair(name(issue.source), name(issue.target));
+  if (progress !== null) return <>{ui.language.downloading(pair, Math.round(progress * 100))}</>;
+  return (
+    <>
+      {ui.dubbing.translateIssue(pair)}
+      {issue.kind === "download" && !failed && (
+        <>
+          {" "}
+          <button
+            type="button"
+            className="font-medium underline"
+            onClick={() => {
+              // Must run in the click: Chrome only downloads a model during a user gesture.
+              setProgress(0);
+              void prepareTranslator(issue.source, issue.target, setProgress).then((ok) => {
+                setProgress(null);
+                setFailed(!ok);
+              });
+            }}
+          >
+            {ui.language.downloadNow}
+          </button>
+        </>
+      )}
+    </>
   );
 }
 

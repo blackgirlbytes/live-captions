@@ -80,6 +80,6 @@ export const fr: SharedUiLabels = {
     costNote: "Le doublage envoie le texte traduit à Deepgram pour la synthèse vocale, facturée en plus des sous-titres. Rien n’est enregistré.",
     unavailable: "Le doublage en direct n’est pas disponible ici.",
     failed: (e: string) => `Le doublage s’est arrêté et l’audio d’origine est rétabli. ${e}`,
-    translateIssue: (pair: string) => `Chrome ne peut pas encore traduire ${pair} sur cet appareil : ces phrases ne sont pas doublées. Désactivez puis réactivez le doublage pour télécharger la langue.`,
+    translateIssue: (pair: string) => `Chrome ne peut pas encore traduire ${pair} sur cet appareil : ces phrases ne sont pas doublées.`,
   },
 };

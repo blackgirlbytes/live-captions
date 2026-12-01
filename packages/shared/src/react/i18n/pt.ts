@@ -80,6 +80,6 @@ export const pt: SharedUiLabels = {
     costNote: "A dublagem envia o texto traduzido à Deepgram para gerar a fala, cobrada à parte das legendas. Nada é gravado.",
     unavailable: "A dublagem ao vivo não está disponível aqui.",
     failed: (e: string) => `A dublagem parou e o áudio original voltou. ${e}`,
-    translateIssue: (pair: string) => `O Chrome ainda não consegue traduzir ${pair} neste dispositivo, então essas frases não são dubladas. Desative e ative a dublagem de novo para baixar o idioma.`,
+    translateIssue: (pair: string) => `O Chrome ainda não consegue traduzir ${pair} neste dispositivo, então essas frases não são dubladas.`,
   },
 };
