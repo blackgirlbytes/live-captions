@@ -80,6 +80,6 @@ export const de: SharedUiLabels = {
     costNote: "Die Synchronisation sendet den übersetzten Text zur Sprachausgabe an Deepgram. Das wird getrennt von den Untertiteln abgerechnet. Nichts wird aufgezeichnet.",
     unavailable: "Live-Synchronisation ist hier nicht verfügbar.",
     failed: (e: string) => `Die Synchronisation wurde beendet, der Originalton ist zurück. ${e}`,
-    translateIssue: (pair: string) => `Chrome kann ${pair} auf diesem Gerät noch nicht übersetzen, daher werden diese Sätze nicht synchronisiert. Schalte die Synchronisation aus und wieder ein, um die Sprache herunterzuladen.`,
+    translateIssue: (pair: string) => `Chrome kann ${pair} auf diesem Gerät noch nicht übersetzen, daher werden diese Sätze nicht synchronisiert.`,
   },
 };

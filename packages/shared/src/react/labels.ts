@@ -196,7 +196,7 @@ export const DEFAULT_DUBBING_LABELS: DubbingLabels = {
     "Dubbing sends the translated text to Deepgram for text-to-speech, which is billed separately from captions. Nothing is recorded.",
   unavailable: "Live dubbing isn’t available here.",
   failed: (e) => `Dubbing stopped and the original audio is back. ${e}`,
-  translateIssue: (pair) => `Chrome can’t translate ${pair} on this device yet, so those phrases aren’t dubbed. Turn dubbing off and on again to download the language.`,
+  translateIssue: (pair) => `Chrome can’t translate ${pair} on this device yet, so those phrases aren’t dubbed.`,
 };
 
 /** All shared-component labels in one object, handy for an app's message files. */

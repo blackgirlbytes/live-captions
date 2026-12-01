@@ -80,6 +80,6 @@ export const es: SharedUiLabels = {
     costNote: "El doblaje envía el texto traducido a Deepgram para convertirlo en voz, lo que se factura aparte de los subtítulos. No se graba nada.",
     unavailable: "El doblaje en vivo no está disponible aquí.",
     failed: (e: string) => `El doblaje se detuvo y vuelve el audio original. ${e}`,
-    translateIssue: (pair: string) => `Chrome aún no puede traducir ${pair} en este dispositivo, así que esas frases no se doblan. Desactiva y vuelve a activar el doblaje para descargar el idioma.`,
+    translateIssue: (pair: string) => `Chrome aún no puede traducir ${pair} en este dispositivo, así que esas frases no se doblan.`,
   },
 };

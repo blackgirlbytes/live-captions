@@ -80,6 +80,6 @@ export const ja: SharedUiLabels = {
     costNote: "吹き替えでは翻訳したテキストを Deepgram に送って音声合成します。字幕とは別に課金されます。録音は保存されません。",
     unavailable: "ここではライブ吹き替えを利用できません。",
     failed: (e: string) => `吹き替えが停止し、元の音声に戻りました。${e}`,
-    translateIssue: (pair: string) => `この端末の Chrome はまだ ${pair} を翻訳できないため、その部分は吹き替えされません。吹き替えをオフにしてからオンに戻すと、言語をダウンロードします。`,
+    translateIssue: (pair: string) => `この端末の Chrome はまだ ${pair} を翻訳できないため、その部分は吹き替えされません。`,
   },
 };
