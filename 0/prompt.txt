@@ -1,0 +1,9 @@
+use entire cli and git for help..i basically want to figure out what uncommitted work i have..and then after that i need to prepare another update for my chrome extension..another package basically
+
+---
+
+Commit bump only
+
+---
+
+yeah do a bump to 0.2.1 and shouldnt u just merge it to main
