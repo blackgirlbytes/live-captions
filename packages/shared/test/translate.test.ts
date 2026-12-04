@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildListenUrl } from "../src/core/deepgram";
 import { normalizeCaptionSettings } from "../src/core/settings";
 import { initialTranscriptState, reduceTranscript, TranscriptAssembler } from "../src/core/transcript";
-import { TranslationEngine, translatorCode } from "../src/core/translate";
+import { onTranslatorReady, prepareTranslator, TranslationEngine, translatorCode } from "../src/core/translate";
 import type { TranscriptEvent } from "../src/core/types";
 
 const g = globalThis as { Translator?: unknown };
@@ -24,6 +24,18 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 
 afterEach(() => {
   delete g.Translator;
+});
+
+describe("prepareTranslator", () => {
+  it("tells listeners when a pair becomes ready", async () => {
+    fakeTranslator([]);
+    const ready: string[] = [];
+    const off = onTranslatorReady((s, t) => ready.push(`${s}>${t}`));
+    // A pair no other test created (translators are cached per page).
+    expect(await prepareTranslator("pt-BR", "tr")).toBe(true);
+    off();
+    expect(ready).toEqual(["pt>tr"]);
+  });
 });
 
 describe("languages", () => {

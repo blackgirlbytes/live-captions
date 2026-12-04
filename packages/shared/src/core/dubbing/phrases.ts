@@ -67,6 +67,8 @@ export class DubPhrasePipeline {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private chain: Promise<void> = Promise.resolve();
   private inFlight = 0;
+  /** The latest phrase that couldn't be translated, kept so it can be retried after a download. */
+  private failed: Pending | null = null;
   private readonly holdMs: number;
   private readonly maxHoldMs: number;
   private readonly maxLagMs: number;
@@ -118,6 +120,7 @@ export class DubPhrasePipeline {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.chain = Promise.resolve();
+    this.failed = null;
     if (this.inFlight > 0) {
       this.inFlight = 0;
       this.handlers.onTranslating?.(false);
@@ -170,11 +173,24 @@ export class DubPhrasePipeline {
     return this.spoken === AUTO_LANGUAGE ? (detected ?? null) : this.spoken;
   }
 
-  private emit() {
-    const p = this.pending;
-    this.pending = null;
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = null;
+  /**
+   * Translate the latest phrase that failed again (e.g. once its language finished
+   * downloading). It's still skipped if it has become too old to speak.
+   */
+  retryFailed(): void {
+    const p = this.failed;
+    this.failed = null;
+    if (!p || !this.active) return;
+    this.emit(p);
+  }
+
+  private emit(retry?: Pending) {
+    const p = retry ?? this.pending;
+    if (!retry) {
+      this.pending = null;
+      if (this.timer) clearTimeout(this.timer);
+      this.timer = null;
+    }
     if (!p) return;
 
     const generation = this.generation;
@@ -200,9 +216,11 @@ export class DubPhrasePipeline {
       if (generation !== this.generation) return;
       this.setBusy(-1);
       if (!result.ok) {
+        if (result.issue.kind === "download" || result.issue.kind === "failed") this.failed = p;
         this.handlers.onIssue?.(result.issue);
         return;
       }
+      if (this.failed === p) this.failed = null;
       this.handlers.onIssue?.(null);
       if (this.now() - p.spokenAt > this.maxLagMs) {
         this.handlers.onSkipped?.();

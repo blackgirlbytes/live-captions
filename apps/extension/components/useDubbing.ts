@@ -5,11 +5,12 @@ import {
   DEFAULT_DUB_SETTINGS,
   DubPhrasePipeline,
   normalizeDubSettings,
-  prepareTranslator,
+  translatorCode,
   type DubSettings,
   type TranscriptEvent,
   type TranslationIssue,
 } from "@heard/shared";
+import { useTranslatorPair } from "@heard/shared/react";
 import { STORAGE_KEYS } from "@/utils/config";
 import { DUB_PORT, isRuntimeMessage, type DubPortEvent, type DubPortRequest, type SessionSnapshot } from "@/utils/messages";
 
@@ -112,6 +113,22 @@ export function useDubbing({ snap, capturing, spokenLanguage }: { snap: SessionS
     if (enabled) post({ type: "enable", language: settings.language, accent: settings.accent });
   }, [enabled, post, settings.language, settings.accent]);
 
+  // The pair we'd translate from: the chosen spoken language, or with "Detect", the language of
+  // the phrase that just failed, else the one the captions have detected so far.
+  const detected = detectedLanguage(snap);
+  const source = spokenLanguage !== AUTO_LANGUAGE ? spokenLanguage : issue?.source || detected;
+  const pair = useTranslatorPair(source, settings.language);
+
+  // Once the pair is ready (downloaded here or anywhere else), clear its notice and dub the
+  // phrase that was waiting, so dubbing picks up without another toggle.
+  const pairReady = pair.status.kind === "ready";
+  useEffect(() => {
+    if (!pairReady || !issue || issue.kind !== "download") return;
+    if (translatorCode(issue.source) !== pair.source || translatorCode(issue.target) !== pair.target) return;
+    setIssue(null);
+    pipeline.retryFailed();
+  }, [pairReady, issue, pair.source, pair.target, pipeline]);
+
   // The session ended or dubbing failed for good: reflect it here.
   useEffect(() => {
     if (enabled && snap.dub.status === "unavailable") pipeline.stop();
@@ -122,7 +139,8 @@ export function useDubbing({ snap, capturing, spokenLanguage }: { snap: SessionS
     (on: boolean) => {
       if (on) {
         if (!portRef.current) return;
-        if (spokenLanguage !== AUTO_LANGUAGE) void prepareTranslator(spokenLanguage, settings.language);
+        // This click is the gesture Chrome needs to download a missing language.
+        if (pair.status.kind === "download" || pair.status.kind === "checking") void pair.download();
         setIssue(null);
         pipeline.start();
         setEnabled(true);
@@ -132,8 +150,30 @@ export function useDubbing({ snap, capturing, spokenLanguage }: { snap: SessionS
         setEnabled(false);
       }
     },
-    [pipeline, post, settings.language, spokenLanguage],
+    [pipeline, post, pair],
   );
 
-  return { settings, setSettings, enabled: enabled && capturing, setDubbing, issue, state: snap.dub };
+  return {
+    settings,
+    setSettings,
+    enabled: enabled && capturing,
+    setDubbing,
+    issue,
+    state: snap.dub,
+    /** Whether the language pair is on this device, and its one-time download (call from a click). */
+    pair: pair.status,
+    pairSource: pair.source,
+    downloadPair: pair.download,
+  };
+}
+
+/** The spoken language the captions detected most recently, if any ("Detect" only). */
+function detectedLanguage(snap: SessionSnapshot): string | null {
+  const t = snap.transcript;
+  if (t.caption.language) return t.caption.language;
+  for (let i = t.lines.length - 1; i >= 0; i--) {
+    const language = t.lines[i]!.language;
+    if (language) return language;
+  }
+  return null;
 }

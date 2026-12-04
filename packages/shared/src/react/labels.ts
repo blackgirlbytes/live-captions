@@ -172,6 +172,13 @@ export interface DubbingLabels {
   failed: (error: string) => string;
   /** Chrome couldn't translate a phrase (pair is e.g. "English to Spanish"). */
   translateIssue: (pair: string) => string;
+  /** Whether the pair the dub translates is on this device (pair is e.g. "English to Spanish"). */
+  pairReady: (pair: string) => string;
+  pairNeedsDownload: (pair: string) => string;
+  pairDownloading: (pair: string, percent: number) => string;
+  pairUnsupported: (pair: string) => string;
+  /** "Detect" is on and nothing has been heard yet, so the pair isn't known. */
+  pairDetect: string;
 }
 
 export const DEFAULT_DUBBING_LABELS: DubbingLabels = {
@@ -197,6 +204,11 @@ export const DEFAULT_DUBBING_LABELS: DubbingLabels = {
   unavailable: "Live dubbing isn’t available here.",
   failed: (e) => `Dubbing stopped and the original audio is back. ${e}`,
   translateIssue: (pair) => `Chrome can’t translate ${pair} on this device yet, so those phrases aren’t dubbed.`,
+  pairReady: (pair) => `${pair} is ready on this device.`,
+  pairNeedsDownload: (pair) => `Dubbing ${pair} needs a one-time download in Chrome.`,
+  pairDownloading: (pair, pct) => `Downloading ${pair}… ${pct}%. Dubbing starts when it’s done.`,
+  pairUnsupported: (pair) => `Chrome can’t translate ${pair}, so it can’t be dubbed.`,
+  pairDetect: "Once captions detect the spoken language, you’ll see here whether it needs a download.",
 };
 
 /** All shared-component labels in one object, handy for an app's message files. */

@@ -81,5 +81,10 @@ export const ja: SharedUiLabels = {
     unavailable: "ここではライブ吹き替えを利用できません。",
     failed: (e: string) => `吹き替えが停止し、元の音声に戻りました。${e}`,
     translateIssue: (pair: string) => `この端末の Chrome はまだ ${pair} を翻訳できないため、その部分は吹き替えされません。`,
+    pairReady: (pair: string) => `${pair} はこの端末で準備できています。`,
+    pairNeedsDownload: (pair: string) => `${pair} の吹き替えには Chrome で一度だけダウンロードが必要です。`,
+    pairDownloading: (pair: string, pct: number) => `${pair} をダウンロード中… ${pct}%。完了すると吹き替えが始まります。`,
+    pairUnsupported: (pair: string) => `Chrome は ${pair} を翻訳できないため、吹き替えできません。`,
+    pairDetect: "字幕が話されている言語を検出すると、ダウンロードが必要かどうかがここに表示されます。",
   },
 };

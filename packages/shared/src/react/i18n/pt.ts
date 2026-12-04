@@ -81,5 +81,10 @@ export const pt: SharedUiLabels = {
     unavailable: "A dublagem ao vivo não está disponível aqui.",
     failed: (e: string) => `A dublagem parou e o áudio original voltou. ${e}`,
     translateIssue: (pair: string) => `O Chrome ainda não consegue traduzir ${pair} neste dispositivo, então essas frases não são dubladas.`,
+    pairReady: (pair: string) => `${pair} está pronto neste dispositivo.`,
+    pairNeedsDownload: (pair: string) => `Dublar ${pair} precisa de um download único no Chrome.`,
+    pairDownloading: (pair: string, pct: number) => `Baixando ${pair}… ${pct}%. A dublagem começa quando terminar.`,
+    pairUnsupported: (pair: string) => `O Chrome não consegue traduzir ${pair}, então não dá para dublar.`,
+    pairDetect: "Quando as legendas detectarem o idioma falado, você verá aqui se é preciso baixar algo.",
   },
 };

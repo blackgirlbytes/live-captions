@@ -256,6 +256,58 @@ describe("DubPhrasePipeline", () => {
     await flush();
     expect(out[0]!.text).toBe("[fr>en] Bonjour à tous et bienvenue.");
   });
+
+  it("retries the phrase that needed a download once the language is ready", async () => {
+    let ready = false;
+    const issues: Array<string | null> = [];
+    const out: DubSegment[] = [];
+    const p = new DubPhrasePipeline(
+      { onSegment: (s) => out.push(s), onIssue: (i) => issues.push(i?.kind ?? null) },
+      {
+        translate: async (text, source, target) =>
+          ready ? { ok: true as const, text: `[${source}>${target}] ${text}` } : { ok: false as const, issue: { source, target, kind: "download" as const } },
+      },
+    );
+    p.configure("ja", "en");
+    p.start();
+    p.handle(line("This sentence came in before the download.", Date.now()));
+    await flush();
+    expect(out).toHaveLength(0);
+    expect(issues).toEqual(["download"]);
+    ready = true;
+    p.retryFailed();
+    await flush();
+    expect(out.map((s) => s.text)).toEqual(["[ja>en] This sentence came in before the download."]);
+    expect(issues).toEqual(["download", null]);
+    // Only once.
+    p.retryFailed();
+    await flush();
+    expect(out).toHaveLength(1);
+  });
+
+  it("doesn't retry a phrase that's too old to speak", async () => {
+    let now = 1000;
+    let ready = false;
+    const out: DubSegment[] = [];
+    const p = new DubPhrasePipeline(
+      { onSegment: (s) => out.push(s) },
+      {
+        now: () => now,
+        maxLagMs: 5000,
+        translate: async (text, source, target) =>
+          ready ? { ok: true as const, text } : { ok: false as const, issue: { source, target, kind: "download" as const } },
+      },
+    );
+    p.configure("ja", "en");
+    p.start();
+    p.handle(line("This sentence came in before the download.", 1000));
+    await flush();
+    ready = true;
+    now = 30_000;
+    p.retryFailed();
+    await flush();
+    expect(out).toHaveLength(0);
+  });
 });
 
 /* ------------------------------ speaker ------------------------------ */

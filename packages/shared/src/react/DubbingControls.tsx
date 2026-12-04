@@ -32,6 +32,11 @@ export interface DubbingBarProps {
   onOpenSettings?: () => void;
   /** Extra message (e.g. a phrase couldn't be translated). Shown only while on. */
   notice?: ReactNode;
+  /**
+   * Whether the dub's language pair is on this device, with its download when it isn't.
+   * Shown whether or not dubbing is on, so a missing language is clear before turning it on.
+   */
+  readiness?: ReactNode;
   labels?: Partial<DubbingLabels>;
   /** Display name for a language code (defaults to English names). */
   languageName?: (code: string) => string;
@@ -53,6 +58,7 @@ export function DubbingBar({
   available = true,
   onOpenSettings,
   notice,
+  readiness,
   labels,
   languageName: nameOf = languageName,
   titleClassName = "text-sm leading-tight font-semibold text-ink-100",
@@ -114,6 +120,11 @@ export function DubbingBar({
       {failed && (
         <p role="alert" className="mt-2 text-xs leading-relaxed text-live">
           {L.failed(state.error!)}
+        </p>
+      )}
+      {available && !failed && readiness && (
+        <p className="mt-2 text-xs leading-relaxed text-ink-300" role="status" aria-live="polite">
+          {readiness}
         </p>
       )}
       {enabled && !failed && notice && <p className="mt-2 text-xs leading-relaxed text-accent">{notice}</p>}

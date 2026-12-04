@@ -81,5 +81,10 @@ export const de: SharedUiLabels = {
     unavailable: "Live-Synchronisation ist hier nicht verfügbar.",
     failed: (e: string) => `Die Synchronisation wurde beendet, der Originalton ist zurück. ${e}`,
     translateIssue: (pair: string) => `Chrome kann ${pair} auf diesem Gerät noch nicht übersetzen, daher werden diese Sätze nicht synchronisiert.`,
+    pairReady: (pair: string) => `${pair} ist auf diesem Gerät bereit.`,
+    pairNeedsDownload: (pair: string) => `Für die Synchronisation ${pair} ist ein einmaliger Download in Chrome nötig.`,
+    pairDownloading: (pair: string, pct: number) => `Lade ${pair}… ${pct} %. Die Synchronisation startet danach.`,
+    pairUnsupported: (pair: string) => `Chrome kann ${pair} nicht übersetzen, daher ist keine Synchronisation möglich.`,
+    pairDetect: "Sobald die Untertitel die gesprochene Sprache erkennen, siehst du hier, ob ein Download nötig ist.",
   },
 };

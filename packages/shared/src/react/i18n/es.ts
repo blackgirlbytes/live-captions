@@ -81,5 +81,10 @@ export const es: SharedUiLabels = {
     unavailable: "El doblaje en vivo no está disponible aquí.",
     failed: (e: string) => `El doblaje se detuvo y vuelve el audio original. ${e}`,
     translateIssue: (pair: string) => `Chrome aún no puede traducir ${pair} en este dispositivo, así que esas frases no se doblan.`,
+    pairReady: (pair: string) => `${pair} está listo en este dispositivo.`,
+    pairNeedsDownload: (pair: string) => `Doblar ${pair} requiere una descarga única en Chrome.`,
+    pairDownloading: (pair: string, pct: number) => `Descargando ${pair}… ${pct}%. El doblaje empieza al terminar.`,
+    pairUnsupported: (pair: string) => `Chrome no puede traducir ${pair}, así que no se puede doblar.`,
+    pairDetect: "Cuando los subtítulos detecten el idioma hablado, verás aquí si hace falta una descarga.",
   },
 };

@@ -81,5 +81,10 @@ export const fr: SharedUiLabels = {
     unavailable: "Le doublage en direct n’est pas disponible ici.",
     failed: (e: string) => `Le doublage s’est arrêté et l’audio d’origine est rétabli. ${e}`,
     translateIssue: (pair: string) => `Chrome ne peut pas encore traduire ${pair} sur cet appareil : ces phrases ne sont pas doublées.`,
+    pairReady: (pair: string) => `${pair} est prêt sur cet appareil.`,
+    pairNeedsDownload: (pair: string) => `Le doublage ${pair} nécessite un téléchargement unique dans Chrome.`,
+    pairDownloading: (pair: string, pct: number) => `Téléchargement ${pair}… ${pct} %. Le doublage démarre ensuite.`,
+    pairUnsupported: (pair: string) => `Chrome ne sait pas traduire ${pair} : impossible de doubler.`,
+    pairDetect: "Dès que les sous-titres détectent la langue parlée, vous verrez ici si un téléchargement est nécessaire.",
   },
 };

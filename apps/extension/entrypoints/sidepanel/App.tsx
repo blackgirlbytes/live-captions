@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { browser } from "wxt/browser";
 import {
+  AUTO_LANGUAGE,
   LOCALES,
   LOCALE_NAMES,
   isLocale,
   languageName,
   looksLikeDeepgramKey,
-  prepareTranslator,
   verifyDeepgramKey,
   type Locale,
-  type TranslationIssue,
 } from "@heard/shared";
 import {
   CaptionSettingsForm,
@@ -23,6 +22,7 @@ import {
   TranscriptView,
   TranslationNotice,
   type SharedUiLabels,
+  type TranslatorPairStatus,
 } from "@heard/shared/react";
 import type { ExtensionMessages } from "@/i18n";
 import { useI18n } from "@/components/useI18n";
@@ -79,6 +79,9 @@ export default function App() {
   }, [dubbing.enabled]);
   const captionOverride = dubbing.enabled && captionsFollowDub ? dubbing.settings.language : null;
   useEffect(() => setCaptionOverride(captionOverride), [captionOverride, setCaptionOverride]);
+
+  const nameOf = ui.language.languageName ?? languageName;
+  const pairName = (source: string, target: string) => ui.language.pair(nameOf(source), nameOf(target));
 
   const t = snap.transcript;
   const here = tab?.id !== undefined && snap.tabId === tab.id;
@@ -266,7 +269,17 @@ export default function App() {
               labels={ui.dubbing}
               languageName={ui.language.languageName}
               titleClassName="text-base font-semibold text-ink-100"
-              notice={dubbing.issue?.source ? <DubTranslateNotice issue={dubbing.issue} ui={ui} /> : null}
+              readiness={
+                <DubReadinessNote
+                  status={dubbing.pair}
+                  source={dubbing.pairSource}
+                  target={dubbing.settings.language}
+                  detect={(captionSettings?.spokenLanguage ?? AUTO_LANGUAGE) === AUTO_LANGUAGE}
+                  onDownload={() => void dubbing.downloadPair()}
+                  ui={ui}
+                />
+              }
+              notice={dubbing.issue?.source && dubbing.issue.kind === "failed" ? ui.dubbing.translateIssue(pairName(dubbing.issue.source, dubbing.issue.target)) : null}
             />
           </section>
           <InterfaceLanguageSection t={m} setting={i18n.setting} auto={i18n.auto} onChange={i18n.setLanguage} />
@@ -282,44 +295,57 @@ export default function App() {
 }
 
 /**
- * A dubbed phrase couldn't be translated. When the pair only needs Chrome's one-time model
- * download, offer it here: with "Detect" as the spoken language the source is only known once
- * a phrase arrives, so turning dubbing on can't start that download itself.
+ * Whether the dub's language pair is on this device, shown before and during dubbing.
+ * With "Detect", the pair is known once captions hear the spoken language.
  */
-function DubTranslateNotice({ issue, ui }: { issue: TranslationIssue; ui: SharedUiLabels }) {
-  const [progress, setProgress] = useState<number | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    setProgress(null);
-    setFailed(false);
-  }, [issue.source, issue.target, issue.kind]);
+function DubReadinessNote({
+  status,
+  source,
+  target,
+  detect,
+  onDownload,
+  ui,
+}: {
+  status: TranslatorPairStatus;
+  source: string | null;
+  target: string;
+  detect: boolean;
+  onDownload: () => void;
+  ui: SharedUiLabels;
+}) {
   const name = ui.language.languageName ?? languageName;
-  const pair = ui.language.pair(name(issue.source), name(issue.target));
-  if (progress !== null) return <>{ui.language.downloading(pair, Math.round(progress * 100))}</>;
-  return (
-    <>
-      {ui.dubbing.translateIssue(pair)}
-      {issue.kind === "download" && !failed && (
+  const pair = source ? ui.language.pair(name(source), name(target)) : "";
+  const L = ui.dubbing;
+  switch (status.kind) {
+    case "unknown":
+      return detect ? <>{L.pairDetect}</> : null;
+    case "same":
+    case "checking":
+      return null;
+    case "ready":
+      return (
+        <span className="text-ok">
+          <span aria-hidden="true">✓ </span>
+          {L.pairReady(pair)}
+        </span>
+      );
+    case "download":
+      return (
         <>
-          {" "}
-          <button
-            type="button"
-            className="font-medium underline"
-            onClick={() => {
-              // Must run in the click: Chrome only downloads a model during a user gesture.
-              setProgress(0);
-              void prepareTranslator(issue.source, issue.target, setProgress).then((ok) => {
-                setProgress(null);
-                setFailed(!ok);
-              });
-            }}
-          >
+          {L.pairNeedsDownload(pair)}{" "}
+          {/* Must run in the click: Chrome only downloads a model during a user gesture. */}
+          <button type="button" onClick={onDownload} className="font-medium text-accent hover:underline">
             {ui.language.downloadNow}
           </button>
         </>
-      )}
-    </>
-  );
+      );
+    case "downloading":
+      return <span className="text-accent">{L.pairDownloading(pair, Math.round(status.progress * 100))}</span>;
+    case "unsupported":
+      return <>{L.pairUnsupported(pair)}</>;
+    case "no-api":
+      return <>{ui.language.noApi}</>;
+  }
 }
 
 function SettingsSection({

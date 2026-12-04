@@ -48,6 +48,14 @@ export function translatorCode(code: string): string {
 const translators = new Map<string, Promise<ChromeTranslator>>();
 const pairKey = (source: string, target: string) => `${source}>${target}`;
 
+const readyListeners = new Set<(source: string, target: string) => void>();
+
+/** Called with translator codes whenever `prepareTranslator` gets a pair ready. Returns an unsubscribe. */
+export function onTranslatorReady(listener: (source: string, target: string) => void): () => void {
+  readyListeners.add(listener);
+  return () => readyListeners.delete(listener);
+}
+
 /** `no-api` when the browser has no built-in translator. */
 export async function translatorAvailability(source: string, target: string): Promise<Availability | "no-api"> {
   const api = translatorApi();
@@ -114,6 +122,7 @@ export async function prepareTranslator(source: string, target: string, onProgre
   translators.set(key, created);
   try {
     await created;
+    for (const listener of readyListeners) listener(s, t);
     return true;
   } catch {
     translators.delete(key);
