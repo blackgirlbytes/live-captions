@@ -1,0 +1,41 @@
+use entire cli and git for help..i basically want to figure out what uncommitted work i have..and then after that i need to prepare another update for my chrome extension..another package basically
+
+---
+
+Commit bump only
+
+---
+
+yeah do a bump to 0.2.1 and shouldnt u just merge it to main
+
+---
+
+run localhost3100
+
+---
+
+dont add it but does this porject need pipecat
+
+---
+
+i noticed that after you press download...and you turn on the dub..you kinda have to turn on and off the dub or press download again..it's really unclear..its like okay after we downloaded it..why does it not seem downloaded..
+
+also how come its not just downloaded forever..it feels like every time i open the extension and do it again..i gotta download it again i think.
+
+And im wondering like can it identify the languages that need to be dowloaded beforehand..idkk..whats ur ideas ..dont implement anything yet..i feel like you should see the and indication before you press dub..or idkkk something
+
+---
+
+you can even look at my entire sessions to find more context ..like the entire cli
+
+---
+
+both
+
+---
+
+commit, push, merge to main
+
+---
+
+Yes, build 0.2.2
