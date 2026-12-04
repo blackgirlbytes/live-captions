@@ -1,0 +1,7 @@
+do you see how-i-built-heard-captions-and-dubbing.md
+
+if so can you generate diagrams for each section so people can visualize how different parts of the app work..make sure your visualizations are relevant to the sections. thakn you
+
+---
+
+some of these diagrams have too many words..and should be more animated

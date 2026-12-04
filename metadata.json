@@ -1,0 +1,51 @@
+{
+  "cli_version": "0.13.4",
+  "checkpoint_id": "01M91GFS2RNS2884D7YGEXAVCD",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "docs/blog/how-i-built-heard-captions-and-dubbing.md",
+    "docs/blog/images/01-who-does-what.svg",
+    "docs/blog/images/02-audio-to-words.svg",
+    "docs/blog/images/03-interim-vs-final.svg",
+    "docs/blog/images/04-two-jobs.svg",
+    "docs/blog/images/05-lines-vs-captions.svg",
+    "docs/blog/images/06-dub-pipeline.svg",
+    "docs/blog/images/07-why-the-dub-is-late.svg",
+    "docs/blog/images/08-voice-per-speaker.svg",
+    "docs/blog/images/09-web-vs-extension.svg",
+    "docs/blog/images/10-one-utterance-through-the-code.svg",
+    "docs/blog/images/generate.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 50,
+    "cache_creation_tokens": 177536,
+    "cache_read_tokens": 4002195,
+    "output_tokens": 73507,
+    "api_call_count": 25
+  },
+  "redaction": {
+    "replacements": 90,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 12,
+      "credentialed_uri": 0,
+      "entropy": 26,
+      "key_context": 52,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
