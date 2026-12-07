@@ -1,0 +1,14 @@
+im trying to figure out my release note to post about..it can be simple like bug fix is out in 0.2.2 ..then explain the bug fix in simple language..then say install the extension now at blah blah
+
+---
+
+something like this..it needs to be shorter..straightforward..still what i wrote is confusing
+
+Heard 0.2.2 is out with a
+
+---
+
+something like this..it needs to be shorter..straightforward..still what i wrote is confusing
+Made some bug fixes to Heard.
+
+Heard 0.2.2 now enables you to download a language and shows when a language successfully downloads so that you use it for dubs and translation.
