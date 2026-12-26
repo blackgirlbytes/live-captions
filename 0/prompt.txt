@@ -1,0 +1,9 @@
+https://cassidoo.co/post/hacking-samsung-tv-screen/
+
+---
+
+sure my live-captions app does dubbing..im just wondering if im able to do something over roku apps
+
+---
+
+https://github.com/danecodes/roku-mcp
