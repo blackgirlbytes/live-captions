@@ -112,10 +112,12 @@ function attach(video: HTMLVideoElement, getDelay: () => number, send: (change: 
     context.drawImage(image, 0, 0, width, height);
   };
 
+  // A muted video (a feed preview) isn't where the tab's sound comes from, so it can't hold it.
+  const audible = () => !video.muted && video.volume > 0;
   const hold = () => {
     if (heldSince !== null) return;
     heldSince = performance.now();
-    send({ held: true });
+    send({ held: audible() });
   };
   const release = () => {
     if (heldSince === null) return;
@@ -138,7 +140,7 @@ function attach(video: HTMLVideoElement, getDelay: () => number, send: (change: 
     const looped = video.currentTime < LOOP_MARGIN_SECONDS && lastPosition > video.duration - LOOP_MARGIN_SECONDS;
     if (!looped) {
       dropFrames();
-      send({ flush: true });
+      if (audible()) send({ flush: true });
     }
     onStop();
   };

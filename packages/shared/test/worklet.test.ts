@@ -56,10 +56,10 @@ describe("late playback", () => {
     const command = (data: object) => proc.port.onmessage({ data });
     command({ type: "delay", seconds: delay });
     const heard: number[] = [];
-    const feed = (seconds: number) => {
+    const feed = (seconds: number, level = 0.5) => {
       for (let q = 0; q < Math.round((seconds * RATE) / 128); q++) {
         const output = [new Float32Array(128), new Float32Array(128)];
-        const input = new Float32Array(128).fill(0.5);
+        const input = new Float32Array(128).fill(level);
         proc.process([[input, input]], [output]);
         heard.push(...output[0]!);
       }
@@ -96,7 +96,7 @@ describe("late playback", () => {
     p.feed(1);
     const chunks = p.out.length;
     p.command({ type: "held", held: true });
-    p.feed(2);
+    p.feed(2, 0); // A paused player is silent.
     expect(p.out.length).toBe(chunks);
     expect(p.heard.slice(RATE).every((v) => v === 0)).toBe(true);
     p.heard.length = RATE;
@@ -104,6 +104,19 @@ describe("late playback", () => {
     p.feed(2);
     expect(p.at(0.4)).toBeCloseTo(0.5);
     expect(p.at(0.6)).toBe(0);
+  });
+
+  it("lets go of a paused video when the tab's sound carries on without it", () => {
+    const p = player();
+    p.command({ type: "clear", until: 10 });
+    p.feed(1);
+    const chunks = p.out.length;
+    p.command({ type: "held", held: true });
+    p.feed(0.4);
+    expect(p.out.length).toBe(chunks);
+    p.feed(3);
+    expect(p.out.length).toBeGreaterThan(chunks);
+    expect(p.heard.at(-1)).toBeCloseTo(0.5);
   });
 
   it("drops unheard audio on flush", () => {

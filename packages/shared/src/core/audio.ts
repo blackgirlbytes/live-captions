@@ -27,6 +27,7 @@ class HeardPcmProcessor extends AudioWorkletProcessor {
 
     this.written = 0;
     this.held = false;
+    this.heardWhileHeld = 0;
     this.ring = null;
     this.delay = 0;
     this.playFrom = 0;
@@ -48,6 +49,7 @@ class HeardPcmProcessor extends AudioWorkletProcessor {
         break;
       case "held":
         this.held = m.held && this.ring !== null;
+        this.heardWhileHeld = 0;
         break;
       case "flush":
         this.playFrom = this.written;
@@ -77,8 +79,15 @@ class HeardPcmProcessor extends AudioWorkletProcessor {
       for (let c = 0; c < output.length; c++) output[c][i] = g === 0 ? 0 : this.ring[c % 2][t % size] * g;
     }
   }
+  // The paused video isn't what's playing if the tab keeps making sound (an X Space, a feed).
+  // Half a second rules out a player's fade-out or a click.
+  releaseIfSoundContinues(channel) {
+    if (channel.some((v) => Math.abs(v) > 0.002)) this.heardWhileHeld += channel.length;
+    if (this.heardWhileHeld > sampleRate / 2) this.held = false;
+  }
   process(inputs, outputs) {
     const input = inputs[0];
+    if (this.held && input && input[0]) this.releaseIfSoundContinues(input[0]);
     if (!input || input.length === 0 || !input[0] || this.held) return true;
     if (this.ring) this.playLate(input, outputs[0]);
     this.written += input[0].length;

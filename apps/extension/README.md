@@ -146,6 +146,7 @@ Nothing in the extension is site-specific, so each of these should work like You
 - [ ] Pause, resume, seek, theater mode and fullscreen: the picture stays on the player and in sync.
 - [ ] A YouTube Short looping: the ending is seen and heard each time, with no freeze at the restart.
 - [ ] Turn Wi-Fi off: the sound stops within about 2 seconds and the caption box says why. Turn it back on: sound returns. If reconnecting fails for good, the video pauses.
+- [ ] Audio with no video, or next to a paused or muted video (an X Space over a timeline): sound and captions keep going.
 - [ ] Turning the switch off mid-video goes straight back to the normal sound and picture.
 
 **Edge cases**
