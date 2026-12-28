@@ -16,6 +16,8 @@ export const STORAGE_KEYS = {
   deepgramKey: "deepgramKey",
   /** Live dubbing language and voice (never whether it's on: that's off by default). */
   dubSettings: "dubSettings",
+  /** Silence swear words in what the tab plays (off unless the user turned it on). */
+  silenceSwears: "silenceSwears",
   /** Interface language ("en", "es", …); missing means "follow Chrome". */
   uiLanguage: "uiLanguage",
 } as const;
@@ -99,6 +101,10 @@ export async function probeServer(serverUrl: string, timeoutMs = 3000): Promise<
 export async function getCaptionSettings(): Promise<CaptionSettings> {
   const stored = (await browser.storage.local.get(STORAGE_KEYS.captionSettings))[STORAGE_KEYS.captionSettings];
   return { ...normalizeCaptionSettings(stored), position: "overlay" };
+}
+
+export async function getSilenceSwears(): Promise<boolean> {
+  return (await browser.storage.local.get(STORAGE_KEYS.silenceSwears))[STORAGE_KEYS.silenceSwears] === true;
 }
 
 /**

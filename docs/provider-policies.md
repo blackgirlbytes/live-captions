@@ -56,6 +56,11 @@ explicitly by the policy; a hosted, public deployment should review this with co
 Chrome extension (captions on youtube.com itself, no embed) is not subject to the embedded
 player rules above.
 
+The extension's "Silence swear words" goes further: on the viewer's own machine it plays the
+tab's sound and picture about 2 seconds late and mutes words. It is extension-only because the
+web app's embedded player must not have its audio or video modified. YouTube's wider terms
+haven't been reviewed for it; do that before a public release.
+
 ### Errors
 
 IFrame `onError` codes are mapped to friendly messages in

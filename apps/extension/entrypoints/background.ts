@@ -9,7 +9,7 @@
 import { browser, type Browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { INITIAL_DUB_STATE, initialTranscriptState, type TranscriptEvent } from "@heard/shared";
-import { getCaptionSettings, getServerUrl, getUserKey, probeServer, restrictedReason, STORAGE_KEYS, tokenEndpoint } from "@/utils/config";
+import { getCaptionSettings, getServerUrl, getSilenceSwears, getUserKey, probeServer, restrictedReason, STORAGE_KEYS, tokenEndpoint } from "@/utils/config";
 import { createCommandQueue } from "@/utils/command-queue";
 import { getMessages, onUiLanguageChange } from "@/utils/i18n";
 import {
@@ -76,7 +76,7 @@ export default defineBackground(() => {
         /* document is closing */
       }
     }
-    return { tabId: null, tabTitle: null, overlayHidden: false, transcript: initialTranscriptState(), dub: INITIAL_DUB_STATE };
+    return { tabId: null, tabTitle: null, overlayHidden: false, pictureDelayMs: null, transcript: initialTranscriptState(), dub: INITIAL_DUB_STATE };
   }
 
   async function writeLiveBadge(tabId: number, live: boolean): Promise<void> {
@@ -177,6 +177,7 @@ export default defineBackground(() => {
         tabTitle: tab.title ?? null,
         credential: cred.credential,
         languages: await currentLanguages(),
+        silenceSwears: await getSilenceSwears(),
       });
       if (!res?.ok) {
         await cleanupFailedStart(tabId);
@@ -232,6 +233,7 @@ export default defineBackground(() => {
     return {
       captured,
       hidden: snap.overlayHidden,
+      pictureDelayMs: captured ? snap.pictureDelayMs : null,
       status: snap.transcript.status,
       caption: captured ? snap.transcript.caption : null,
       captionTranslation: captured && snap.transcript.translation?.target ? snap.transcript.translation.caption : null,
@@ -244,7 +246,7 @@ export default defineBackground(() => {
     if (event.type === "status") {
       const live = isCapturing(event.status);
       void setLiveBadge(tabId, live);
-      if (!live) sendToOverlay(tabId, { to: "overlay", type: "teardown" }).catch(() => undefined);
+      if (!live) sendToOverlay(tabId, { to: "overlay", type: "teardown", failed: event.status === "error" }).catch(() => undefined);
     }
     // The overlay only renders the caption + status; transcript lines stay in the panels.
     if (
@@ -263,6 +265,9 @@ export default defineBackground(() => {
     if (!isRuntimeMessage(msg)) return;
     if (msg.to === "broadcast") {
       if (msg.type === "transcript-event") relay(msg.tabId, msg.event);
+      if (msg.type === "meta" && msg.meta.tabId !== null) {
+        sendToOverlay(msg.meta.tabId, { to: "overlay", type: "picture-delay", ms: msg.meta.pictureDelayMs }).catch(() => undefined);
+      }
       return;
     }
     if (msg.to !== "background") return;
@@ -316,12 +321,17 @@ export default defineBackground(() => {
     }
   });
 
-  // Language changes in the side panel apply to the running session.
+  // Changes to languages and swear silencing apply to the running session.
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local" || !(STORAGE_KEYS.captionSettings in changes)) return;
+    if (area !== "local") return;
     void (async () => {
-      if (!(await hasOffscreen())) return;
-      await sendToOffscreen({ to: "offscreen", type: "set-languages", languages: await currentLanguages() }).catch(() => undefined);
+      if (!(STORAGE_KEYS.captionSettings in changes || STORAGE_KEYS.silenceSwears in changes) || !(await hasOffscreen())) return;
+      if (STORAGE_KEYS.captionSettings in changes) {
+        await sendToOffscreen({ to: "offscreen", type: "set-languages", languages: await currentLanguages() }).catch(() => undefined);
+      }
+      if (STORAGE_KEYS.silenceSwears in changes) {
+        await sendToOffscreen({ to: "offscreen", type: "set-silence-swears", on: await getSilenceSwears() }).catch(() => undefined);
+      }
     })();
   });
 
@@ -353,7 +363,7 @@ export default defineBackground(() => {
     if (info.status !== "complete") return;
     void getSnapshot().then(async (snap) => {
       if (snap.tabId !== tabId || !isCapturing(snap.transcript.status)) return;
-      if ((await refreshLiveBadge(tabId)) && !snap.overlayHidden) await injectOverlay(tabId);
+      if ((await refreshLiveBadge(tabId)) && (!snap.overlayHidden || snap.pictureDelayMs !== null)) await injectOverlay(tabId);
     });
   });
 });

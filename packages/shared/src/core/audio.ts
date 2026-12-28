@@ -4,6 +4,10 @@
  * The worklet source is exported as a string so each surface can load it the way its
  * Content-Security-Policy allows: the web app uses a Blob URL (`createPcmWorkletUrl`),
  * the extension ships it as a packaged file (`chrome.runtime.getURL("pcm-worklet.js")`).
+ *
+ * The same worklet can also play the audio back late, so swear words can be silenced before
+ * they reach the speakers. Doing both in one place keeps one clock: the times Deepgram reports
+ * are exactly the times being muted. Late audio is only audible once it has been cleared.
  */
 
 export const PCM_TARGET_SAMPLE_RATE = 16000;
@@ -20,10 +24,64 @@ class HeardPcmProcessor extends AudioWorkletProcessor {
     this.size = o.chunkSamples || 1600;
     this.chunk = new Int16Array(this.size);
     this.idx = 0;
+
+    this.written = 0;
+    this.held = false;
+    this.ring = null;
+    this.delay = 0;
+    this.playFrom = 0;
+    this.clearedUntil = 0;
+    this.mutes = [];
+    this.gain = 0;
+    this.port.onmessage = (e) => this.command(e.data);
   }
-  process(inputs) {
+  command(m) {
+    const at = (seconds) => Math.round(seconds * sampleRate);
+    switch (m.type) {
+      case "delay":
+        this.delay = at(m.seconds);
+        this.ring = this.delay > 0 ? [0, 1].map(() => new Float32Array(this.delay + 128)) : null;
+        this.playFrom = this.written;
+        this.mutes = [];
+        this.gain = 0;
+        if (!this.ring) this.held = false;
+        break;
+      case "held":
+        this.held = m.held && this.ring !== null;
+        break;
+      case "flush":
+        this.playFrom = this.written;
+        break;
+      case "clear":
+        this.clearedUntil = Math.max(this.clearedUntil, at(m.until));
+        break;
+      case "mute":
+        this.mutes.push([at(m.start), at(m.end)]);
+        break;
+    }
+  }
+  playLate(input, output) {
+    const ramp = 1 / (sampleRate * 0.008);
+    const size = this.ring[0].length;
+    const n = input[0].length;
+    const first = this.written - this.delay;
+    this.mutes = this.mutes.filter((m) => m[1] > first);
+    for (let i = 0; i < n; i++) {
+      const w = this.written + i;
+      const t = w - this.delay;
+      this.ring[0][w % size] = input[0][i];
+      this.ring[1][w % size] = (input[1] || input[0])[i];
+      const audible = t >= this.playFrom && t < this.clearedUntil && !this.mutes.some((m) => t >= m[0] && t < m[1]);
+      this.gain = audible ? Math.min(1, this.gain + ramp) : Math.max(0, this.gain - ramp);
+      const g = t >= this.playFrom ? this.gain : 0;
+      for (let c = 0; c < output.length; c++) output[c][i] = g === 0 ? 0 : this.ring[c % 2][t % size] * g;
+    }
+  }
+  process(inputs, outputs) {
     const input = inputs[0];
-    if (!input || input.length === 0 || !input[0]) return true;
+    if (!input || input.length === 0 || !input[0] || this.held) return true;
+    if (this.ring) this.playLate(input, outputs[0]);
+    this.written += input[0].length;
     const n = input[0].length;
     const channels = input.length;
     const mono = new Float32Array(n);
@@ -79,6 +137,21 @@ export interface PcmCapture {
    * speakers change: the transcription tap always gets the full-level signal.
    */
   setPlaybackVolume(volume: number): void;
+  /**
+   * Play the audio this many seconds late (0 = straight through). Late audio stays silent
+   * until `clear` covers it. All times are stream seconds, the clock of the PCM chunks.
+   */
+  setDelay(seconds: number): void;
+  /** Everything before `until` has been checked and may be heard. */
+  clear(until: number): void;
+  /** Silence this part of the late audio. */
+  mute(start: number, end: number): void;
+  /** Freeze the late audio (and the PCM chunks) while the video is paused. */
+  setHeld(held: boolean): void;
+  /** Drop late audio that hasn't been heard yet (the video jumped). */
+  flush(): void;
+  /** Seconds between leaving this page and reaching the ears (large for Bluetooth). */
+  readonly outputLatency: number;
   stop(): Promise<void>;
 }
 
@@ -112,10 +185,15 @@ export async function startPcmCapture(opts: PcmCaptureOptions): Promise<PcmCaptu
   // Speakers get their own gain node so the user can turn the original down (e.g. while
   // dubbing) without the worklet hearing any less.
   const playback = opts.preservePlayback ? ctx.createGain() : null;
+  const direct = ctx.createGain();
+  const late = ctx.createGain();
+  late.gain.value = 0;
   if (playback) {
-    source.connect(playback);
+    source.connect(direct).connect(playback);
+    node.connect(late).connect(playback);
     playback.connect(ctx.destination);
   }
+  const command = (message: object) => node.port.postMessage(message);
 
   const onEnded = () => opts.onEnded?.();
   track.addEventListener("ended", onEnded);
@@ -130,6 +208,18 @@ export async function startPcmCapture(opts: PcmCaptureOptions): Promise<PcmCaptu
       // A short ramp avoids clicks when ducking.
       playback.gain.setTargetAtTime(v, ctx.currentTime, 0.03);
     },
+    setDelay(seconds: number) {
+      command({ type: "delay", seconds });
+      direct.gain.value = seconds > 0 ? 0 : 1;
+      late.gain.value = seconds > 0 ? 1 : 0;
+    },
+    clear: (until) => command({ type: "clear", until }),
+    mute: (start, end) => command({ type: "mute", start, end }),
+    setHeld: (held) => command({ type: "held", held }),
+    flush: () => command({ type: "flush" }),
+    get outputLatency() {
+      return ctx.outputLatency || 0;
+    },
     async stop() {
       if (stopped) return;
       stopped = true;
@@ -139,6 +229,8 @@ export async function startPcmCapture(opts: PcmCaptureOptions): Promise<PcmCaptu
         source.disconnect();
         node.disconnect();
         sink.disconnect();
+        direct.disconnect();
+        late.disconnect();
         playback?.disconnect();
       } catch {
         /* already disconnected */

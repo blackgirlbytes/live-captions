@@ -1,9 +1,10 @@
 import { startPcmCapture, stopStream, PCM_TARGET_SAMPLE_RATE, type PcmCapture } from "./audio";
 import { buildListenUrl, describeClose, DeepgramSocket, type DeepgramServerMessage } from "./deepgram";
 import { AUTO_LANGUAGE } from "./settings";
+import { isSwear, maskSwears } from "./swears";
 import { StreamTimeMap } from "./time-map";
 import { TranslationEngine } from "./translate";
-import { initialTranscriptState, reduceTranscript, TranscriptAssembler, type DgResults } from "./transcript";
+import { initialTranscriptState, reduceTranscript, TranscriptAssembler, type DgResults, type DgWord } from "./transcript";
 import type { DeepgramCredential, DeepgramStreamOptions, TranscriptEvent, TranscriptState, TranscriptionStatus } from "./types";
 
 /** Throw this from `getToken` when retrying cannot help (e.g. server has no API key). */
@@ -38,6 +39,19 @@ export interface TranscriptionSessionOptions {
 
 const KEEPALIVE_MS = 3000;
 const MAX_BUFFER_SECONDS = 15;
+
+/** How late audio plays while silencing swear words: Deepgram reports 98% of words within 2 s. */
+export const SILENCE_DELAY_SECONDS = 2.25;
+/** Word times are approximate; wider margins clip the neighbouring words. */
+const MUTE_BEFORE_SECONDS = 0.08;
+const MUTE_AFTER_SECONDS = 0.13;
+/**
+ * Audio to catch up on after (re)connecting while silencing. Deepgram works through a backlog
+ * barely faster than real time, and unchecked audio is silent, so more would delay the sound.
+ */
+const SILENCING_BACKLOG_SECONDS = 0.5;
+/** Deepgram normally answers within 2 s, even for silence. Later than this, the connection is dead. */
+const STALLED_SECONDS = 6;
 
 interface BufferedChunk {
   pcm: ArrayBuffer;
@@ -74,6 +88,11 @@ export class TranscriptionSession {
   private keepAliveTimer: ReturnType<typeof setInterval> | null = null;
   private playbackVolume = 1;
   private diarize = false;
+  private silencing = false;
+  /** The video is paused (only tracked while silencing). */
+  private held = false;
+  /** Stream time up to which Deepgram has reported what was said. */
+  private checkedUntil = 0;
   private lastSentAt = 0;
   private readonly onOnline = () => {
     if (this.running && !this.socket && this.reconnectTimer) {
@@ -135,6 +154,7 @@ export class TranscriptionSession {
     this.stream = stream;
     this.ownsStream = ownsStream;
     this.streamSeconds = 0;
+    this.checkedUntil = 0;
     this.buffer = [];
     this.gated = false;
     this.attempts = 0;
@@ -157,6 +177,10 @@ export class TranscriptionSession {
         onEnded: () => void this.stop("Audio capture ended."),
       });
       this.capture.setPlaybackVolume?.(this.playbackVolume);
+      if (this.silencing) {
+        this.capture.setDelay(SILENCE_DELAY_SECONDS);
+        this.capture.setHeld(this.held);
+      }
     } catch (err) {
       await this.fail((err as Error).message);
       return;
@@ -192,6 +216,33 @@ export class TranscriptionSession {
   setPlaybackVolume(volume: number): void {
     this.playbackVolume = volume;
     this.capture?.setPlaybackVolume?.(volume);
+  }
+
+  /**
+   * Silence swear words: the audio plays SILENCE_DELAY_SECONDS late, with them muted, and
+   * they show as "…" in the transcript. Audio Deepgram hasn't checked is never played, so a
+   * lost connection means silence. Needs `preservePlayback`.
+   */
+  setSilenceSwears(on: boolean): void {
+    if (on === this.silencing) return;
+    this.silencing = on;
+    this.held = false;
+    this.capture?.setDelay(on ? SILENCE_DELAY_SECONDS : 0);
+    if (on) this.capture?.clear(this.checkedUntil);
+  }
+
+  /** While silencing: freeze the late audio with a paused video, and drop it after a jump. */
+  setPlayback({ held, flush }: { held?: boolean; flush?: boolean }): void {
+    if (!this.silencing) return;
+    if (flush) this.capture?.flush();
+    if (held === undefined) return;
+    this.held = held;
+    this.capture?.setHeld(held);
+  }
+
+  /** See PcmCapture.outputLatency. */
+  get outputLatency(): number {
+    return this.capture?.outputLatency ?? 0;
   }
 
   /** The media jumped (seek). Flush pending text and clear the on-screen caption. */
@@ -278,6 +329,7 @@ export class TranscriptionSession {
 
     if (this.socket?.isOpen) {
       this.send({ pcm, start });
+      if (this.silencing && this.streamSeconds - Math.max(this.checkedUntil, this.connOffsetValue()) > STALLED_SECONDS) this.dropStalledSocket();
     } else {
       this.buffer.push({ pcm, start });
       // Keep only the most recent contiguous audio while disconnected.
@@ -289,7 +341,11 @@ export class TranscriptionSession {
 
   private send(chunk: BufferedChunk) {
     if (!this.socket) return;
-    if (this.connOffset === null) this.connOffset = chunk.start;
+    if (this.connOffset === null) {
+      this.connOffset = chunk.start;
+      // Audio the last connection never answered for won't be checked by this one either.
+      if (this.silencing && chunk.start > this.checkedUntil) this.capture?.mute(this.checkedUntil, chunk.start);
+    }
     if (this.socket.sendAudio(chunk.pcm)) this.lastSentAt = Date.now();
   }
 
@@ -318,7 +374,8 @@ export class TranscriptionSession {
         if (this.socket !== socket) return;
         this.everOpened = true;
         this.setStatus(this.gated ? "paused" : "live");
-        const pending = this.buffer;
+        const from = this.silencing ? this.streamSeconds - SILENCING_BACKLOG_SECONDS : 0;
+        const pending = this.buffer.filter((chunk) => chunk.start >= from - 0.01);
         this.buffer = [];
         for (const chunk of pending) this.send(chunk);
       },
@@ -341,6 +398,14 @@ export class TranscriptionSession {
     this.socket = socket;
   }
 
+  /** Wi-Fi can vanish without closing the socket, which would leave the audio silent for minutes. */
+  private dropStalledSocket() {
+    this.socket?.abort();
+    this.socket = null;
+    this.assembler.flush();
+    this.scheduleReconnect("Deepgram stopped answering.");
+  }
+
   private connOffsetValue() {
     return this.connOffset ?? 0;
   }
@@ -348,7 +413,7 @@ export class TranscriptionSession {
   private handleMessage(msg: DeepgramServerMessage) {
     switch (msg.type) {
       case "Results":
-        this.assembler.handleResults(msg as DgResults, this.connOffsetValue());
+        this.assembler.handleResults(this.check(msg as DgResults), this.connOffsetValue());
         if (this.attempts > 0) this.attempts = 0;
         break;
       case "UtteranceEnd":
@@ -357,6 +422,21 @@ export class TranscriptionSession {
       default:
         break;
     }
+  }
+
+  /** Mute the swears in these results, then let everything they cover be heard. */
+  private check(msg: DgResults): DgResults {
+    const offset = this.connOffsetValue();
+    const swears = (word: DgWord) => isSwear(word, this.spokenLanguage);
+    if (this.silencing) {
+      for (const w of msg.channel?.alternatives?.[0]?.words ?? []) {
+        if (swears(w)) this.capture?.mute(offset + w.start - MUTE_BEFORE_SECONDS, offset + w.end + MUTE_AFTER_SECONDS);
+      }
+    }
+    this.checkedUntil = Math.max(this.checkedUntil, offset + msg.start + msg.duration);
+    if (!this.silencing) return msg;
+    this.capture?.clear(this.checkedUntil);
+    return maskSwears(msg, swears);
   }
 
   private scheduleReconnect(reason: string) {

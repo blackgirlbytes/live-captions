@@ -56,6 +56,10 @@ export const en = {
     title: "Interface language",
     auto: (name: string) => `Same as Chrome (${name})`,
   },
+  swears: {
+    title: "Silence swear words",
+    note: "English only. Plays about 2 seconds late, and can miss a word.",
+  },
   style: {
     title: "Caption style",
     note: "Drag the caption box to move it; drag its corner to resize. Changes apply live.",
@@ -108,6 +112,7 @@ export const en = {
     hideTitle: "Hide captions on this tab (the transcript keeps going in the side panel)",
     hide: "Hide captions",
     unmute: "Unmute the video to get captions. Heard can only caption what the tab plays out loud.",
+    soundOff: "Sound is off until Heard reconnects.",
   },
   /** Messages for failed commands; each matches an `ErrorCode` in utils/messages.ts. */
   errors: {

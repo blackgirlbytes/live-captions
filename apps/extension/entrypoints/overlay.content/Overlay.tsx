@@ -13,6 +13,8 @@ export interface OverlayState {
   /** The caption's translation, when captions are translated. */
   translation: string | null;
   hidden: boolean;
+  /** Swear words are being silenced, so nothing plays while Deepgram is unreachable. */
+  silencing: boolean;
 }
 
 export function createOverlayStore(initial: OverlayState) {
@@ -134,7 +136,7 @@ function useMainVideo(): MainVideo | null {
 
 
 export function Overlay({ store, onDismiss }: { store: OverlayStore; onDismiss: () => void }) {
-  const { status, caption, translation, hidden } = useSyncExternalStore(store.subscribe, store.get);
+  const { status, caption, translation, hidden, silencing } = useSyncExternalStore(store.subscribe, store.get);
   const { t } = useI18n();
   const [settings, setSettings] = useState<CaptionSettings>({ ...DEFAULT_CAPTION_SETTINGS, position: "overlay" });
   const [layout, setLayout] = useState<OverlayLayout>(defaultLayout);
@@ -295,6 +297,12 @@ export function Overlay({ store, onDismiss }: { store: OverlayStore; onDismiss: 
       {main?.silent && (status === "live" || status === "connecting") && (
         <p className="hint" role="status">
           {t.overlay.unmute}
+        </p>
+      )}
+
+      {silencing && status === "reconnecting" && (
+        <p className="hint" role="status">
+          {t.overlay.soundOff}
         </p>
       )}
 

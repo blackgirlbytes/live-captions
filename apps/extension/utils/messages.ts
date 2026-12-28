@@ -25,12 +25,14 @@ export interface SessionSnapshot {
   tabTitle: string | null;
   /** The user dismissed the in-page caption box for this capture. */
   overlayHidden: boolean;
+  /** How late the page's picture must be to match its sound, while silencing swears; else null. */
+  pictureDelayMs: number | null;
   transcript: TranscriptState;
   /** Live dubbing for this capture ("off" unless the user turned it on). */
   dub: DubState;
 }
 
-export type SessionMeta = Pick<SessionSnapshot, "tabId" | "tabTitle" | "overlayHidden">;
+export type SessionMeta = Pick<SessionSnapshot, "tabId" | "tabTitle" | "overlayHidden" | "pictureDelayMs">;
 
 /**
  * Why a command failed. Contexts send codes, not sentences, so each page can say it in its
@@ -97,6 +99,7 @@ export interface OverlayHello {
   /** False when this tab is not the captured tab: the overlay should remove itself. */
   captured: boolean;
   hidden: boolean;
+  pictureDelayMs: number | null;
   status: TranscriptionStatus;
   caption: CaptionState | null;
   /** Translation of `caption` when captions are translated. */
@@ -119,7 +122,11 @@ export type OffscreenRequest =
       tabTitle: string | null;
       credential: CredentialSource;
       languages: SessionLanguages;
+      silenceSwears: boolean;
     }
+  | { to: "offscreen"; type: "set-silence-swears"; on: boolean }
+  /** Straight from the captured tab's overlay, so late sound and picture pause together. */
+  | { to: "offscreen"; type: "playback"; held?: boolean; flush?: boolean }
   | { to: "offscreen"; type: "set-languages"; languages: SessionLanguages }
   | { to: "offscreen"; type: "stop" }
   | { to: "offscreen"; type: "get-state" }
@@ -132,6 +139,8 @@ export interface OffscreenResponses {
   "get-state": SessionSnapshot;
   "set-overlay-hidden": CommandResult;
   "set-languages": CommandResult;
+  "set-silence-swears": CommandResult;
+  playback: CommandResult;
   "media-state": CommandResult;
 }
 
@@ -162,8 +171,12 @@ export type DubPortEvent =
 export type OverlayMessage =
   | { to: "overlay"; type: "event"; event: TranscriptEvent }
   | { to: "overlay"; type: "show" }
-  /** Capture ended for this tab: remove the overlay entirely. */
-  | { to: "overlay"; type: "teardown" };
+  | { to: "overlay"; type: "picture-delay"; ms: number | null }
+  /**
+   * Capture ended for this tab: remove the overlay entirely. When it `failed`, a video whose
+   * swears were being silenced is paused, so it doesn't carry on unsilenced.
+   */
+  | { to: "overlay"; type: "teardown"; failed?: boolean };
 
 export type RuntimeMessage = BackgroundRequest | OffscreenRequest | Broadcast;
 

@@ -51,6 +51,10 @@ export const es: ExtensionMessages = {
     title: "Idioma de la interfaz",
     auto: (name) => `Igual que Chrome (${name})`,
   },
+  swears: {
+    title: "Silenciar palabrotas",
+    note: "Solo en inglés. Se reproduce con unos 2 segundos de retraso y puede escaparse alguna palabra.",
+  },
   style: {
     title: "Estilo de subtítulos",
     note: "Arrastra el cuadro de subtítulos para moverlo; arrastra su esquina para cambiar el tamaño. Los cambios se aplican al instante.",
@@ -103,6 +107,7 @@ export const es: ExtensionMessages = {
     hideTitle: "Ocultar los subtítulos en esta pestaña (la transcripción sigue en el panel lateral)",
     hide: "Ocultar subtítulos",
     unmute: "Activa el sonido del video para ver subtítulos. Heard solo puede subtitular lo que la pestaña reproduce con sonido.",
+    soundOff: "El sonido está desactivado hasta que Heard se reconecte.",
   },
   errors: {
     restricted_chrome: "Chrome no permite que las extensiones capturen sus propias páginas. Abre un sitio con video o audio.",

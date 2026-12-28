@@ -52,6 +52,10 @@ export const fr: ExtensionMessages = {
     title: "Langue de l’interface",
     auto: (name) => `Comme Chrome (${name})`,
   },
+  swears: {
+    title: "Couper les gros mots",
+    note: "En anglais uniquement. La lecture a environ 2 secondes de retard, et un mot peut passer.",
+  },
   style: {
     title: "Style des sous-titres",
     note: "Faites glisser la zone de sous-titres pour la déplacer, ou son coin pour la redimensionner. Les changements s’appliquent en direct.",
@@ -104,6 +108,7 @@ export const fr: ExtensionMessages = {
     hideTitle: "Masquer les sous-titres dans cet onglet (la transcription continue dans le panneau latéral)",
     hide: "Masquer les sous-titres",
     unmute: "Réactivez le son de la vidéo pour avoir des sous-titres. Heard ne sous-titre que ce que l’onglet joue à voix haute.",
+    soundOff: "Le son est coupé jusqu’à la reconnexion de Heard.",
   },
   /** Messages for failed commands; each matches an `ErrorCode` in utils/messages.ts. */
   errors: {

@@ -1,5 +1,6 @@
 import { browser } from "wxt/browser";
 import { CaptionsIcon, ExternalIcon, PanelIcon, StatusBadge } from "@heard/shared/react";
+import { SwearSwitch } from "@/components/SwearSwitch";
 import { Wordmark } from "@/components/Logo";
 import { needsKey, useActiveTab, useCommands, useServerStatus, useServerUrl, useSession, useUserKey } from "@/components/hooks";
 import { restrictedReason, SESSION_KEYS, type SidepanelViewRequest } from "@/utils/config";
@@ -132,6 +133,10 @@ export default function App() {
             </button>
           </div>
         )}
+      </section>
+
+      <section className="rounded-2xl bg-ink-850 p-4">
+        <SwearSwitch />
       </section>
 
       {onHere && snap.overlayHidden && (

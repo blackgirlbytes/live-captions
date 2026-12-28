@@ -51,6 +51,10 @@ export const de: ExtensionMessages = {
     title: "Sprache der Oberfläche",
     auto: (name) => `Wie Chrome (${name})`,
   },
+  swears: {
+    title: "Schimpfwörter stummschalten",
+    note: "Nur auf Englisch. Die Wiedergabe läuft etwa 2 Sekunden verzögert, und einzelne Wörter können durchrutschen.",
+  },
   style: {
     title: "Untertitel-Stil",
     note: "Ziehe das Untertitelfeld, um es zu verschieben, oder seine Ecke, um die Größe zu ändern. Änderungen gelten sofort.",
@@ -103,6 +107,7 @@ export const de: ExtensionMessages = {
     hideTitle: "Untertitel in diesem Tab ausblenden (das Transkript läuft im Seitenbereich weiter)",
     hide: "Ausblenden",
     unmute: "Schalte den Ton des Videos ein, um Untertitel zu bekommen. Heard kann nur untertiteln, was der Tab hörbar abspielt.",
+    soundOff: "Der Ton ist aus, bis Heard wieder verbunden ist.",
   },
   errors: {
     restricted_chrome: "Chrome erlaubt Erweiterungen nicht, eigene Seiten zu erfassen. Öffne eine Seite mit Video oder Audio.",

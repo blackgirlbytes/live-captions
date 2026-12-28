@@ -139,6 +139,13 @@ Nothing in the extension is site-specific, so each of these should work like You
 - [ ] **Instagram Live:** `instagram.com/<user>/live` (signed in). Same portrait checks as TikTok.
 - [ ] **Muted autoplay** (X, LinkedIn, Instagram): start captions on a muted video. The box says to unmute; unmuting removes the hint and captions start.
 
+**Silencing swear words**
+- [ ] Off by default. Turn on **Silence swear words** in the popup or in **Settings**, then start: sound and picture begin about 2 seconds late, in sync, and captions match them.
+- [ ] A swear word is silent, and shows as "…" in the captions and transcript. The words around it are audible.
+- [ ] Pause, resume, seek, theater mode and fullscreen: the picture stays on the player and in sync.
+- [ ] Turn Wi-Fi off: the sound stops within about 2 seconds and the caption box says why. Turn it back on: sound returns. If reconnecting fails for good, the video pauses.
+- [ ] Turning the switch off mid-video goes straight back to the normal sound and picture.
+
 **Edge cases**
 - [ ] On `chrome://extensions` or the Chrome Web Store, the toggle is disabled with an explanation.
 - [ ] Start on tab A, then start on tab B: A stops (badge cleared) and B starts.
@@ -173,6 +180,7 @@ There are **no host permissions** and **no always-on content scripts**. Heard re
 
 ## Known limitations
 
+- **Silencing swear words** (`packages/shared/src/core/swears.ts`) only knows English, and misses words Deepgram mishears or reports too late (about 2% of words in tests on live TV). Volume changes made in the page's player are heard about 2 seconds later. If a site puts the bare video element in fullscreen, the late picture can't be shown there, so the picture runs ahead of the sound.
 - **tabCapture invocation rule.** Chrome only grants `tabCapture` for a tab after you've invoked the extension on that tab, for example by clicking the toolbar icon. Starting from the popup always works. Starting from the side panel works once the icon has been clicked on that tab. Otherwise the panel shows "Click the Heard toolbar icon on this tab, then Start."
 - **One tab at a time.** Starting on another tab stops the current capture.
 - **DRM / protected audio.** Some streaming sites (e.g. Netflix, some Widevine-protected players) deliver silent audio to tab capture, so there's nothing to transcribe.

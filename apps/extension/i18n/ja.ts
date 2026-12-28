@@ -51,6 +51,10 @@ export const ja: ExtensionMessages = {
     title: "表示言語",
     auto: (name) => `Chrome に合わせる（${name}）`,
   },
+  swears: {
+    title: "汚い言葉を消音",
+    note: "英語のみ対応。再生は約2秒遅れます。消音できない言葉もあります。",
+  },
   style: {
     title: "字幕スタイル",
     note: "字幕ボックスはドラッグで移動、角をドラッグでサイズ変更できます。変更はすぐに反映されます。",
@@ -103,6 +107,7 @@ export const ja: ExtensionMessages = {
     hideTitle: "このタブの字幕を隠す（文字起こしはサイドパネルで続きます）",
     hide: "字幕を隠す",
     unmute: "字幕を表示するには動画のミュートを解除してください。Heard はタブで再生されている音声にだけ字幕を付けられます。",
+    soundOff: "Heardが再接続するまで音声は出ません。",
   },
   errors: {
     restricted_chrome: "Chrome では拡張機能が Chrome 自体のページを取り込めません。動画や音声のあるサイトを開いてください。",

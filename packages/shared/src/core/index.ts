@@ -2,6 +2,7 @@ export * from "./types";
 export * from "./settings";
 export * from "./format";
 export * from "./transcript";
+export * from "./swears";
 export * from "./time-map";
 export * from "./audio";
 export * from "./deepgram";

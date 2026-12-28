@@ -10,7 +10,7 @@ export interface MediaChange {
   discontinuity?: boolean;
 }
 
-function mainVideo(): HTMLVideoElement | null {
+export function mainVideo(): HTMLVideoElement | null {
   const videos = Array.from(document.querySelectorAll("video"));
   const vp = { w: window.innerWidth, h: window.innerHeight };
   const i = pickMainVideo(

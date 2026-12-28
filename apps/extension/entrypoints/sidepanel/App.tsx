@@ -26,6 +26,7 @@ import {
 } from "@heard/shared/react";
 import type { ExtensionMessages } from "@/i18n";
 import { useI18n } from "@/components/useI18n";
+import { SwearSwitch } from "@/components/SwearSwitch";
 import { Wordmark } from "@/components/Logo";
 import { useDubbing } from "@/components/useDubbing";
 import {
@@ -247,6 +248,9 @@ export default function App() {
             focusSignal={focusKey}
             t={m}
           />
+          <section>
+            <SwearSwitch titleClassName="text-base font-semibold text-ink-100" />
+          </section>
           <SettingsSection t={m} ui={ui} captionOverride={captionOverride} onCaptionLanguagePicked={() => setCaptionsFollowDub(false)} />
           <section>
             <DubbingControls

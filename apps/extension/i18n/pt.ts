@@ -51,6 +51,10 @@ export const pt: ExtensionMessages = {
     title: "Idioma da interface",
     auto: (name) => `Igual ao Chrome (${name})`,
   },
+  swears: {
+    title: "Silenciar palavrões",
+    note: "Somente em inglês. A reprodução fica cerca de 2 segundos atrasada, e alguma palavra pode escapar.",
+  },
   style: {
     title: "Estilo das legendas",
     note: "Arraste a caixa de legendas para movê-la; arraste o canto para redimensionar. As mudanças valem na hora.",
@@ -103,6 +107,7 @@ export const pt: ExtensionMessages = {
     hideTitle: "Ocultar as legendas nesta aba (a transcrição continua no painel lateral)",
     hide: "Ocultar legendas",
     unmute: "Ative o som do vídeo para ver legendas. O Heard só legenda o que a aba reproduz com som.",
+    soundOff: "O som fica desligado até o Heard se reconectar.",
   },
   errors: {
     restricted_chrome: "O Chrome não permite que extensões capturem as próprias páginas dele. Abra um site com vídeo ou áudio.",

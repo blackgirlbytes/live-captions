@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Replace real audio capture with a controllable fake.
-const audio = vi.hoisted(() => ({ onChunk: null as null | ((b: ArrayBuffer) => void), onEnded: null as null | (() => void), stopped: 0 }));
+const audio = vi.hoisted(() => ({ onChunk: null as null | ((b: ArrayBuffer) => void), onEnded: null as null | (() => void), stopped: 0, playback: [] as unknown[][] }));
 vi.mock("../src/core/audio", async (orig) => {
   const actual = await orig<typeof import("../src/core/audio")>();
   return {
@@ -9,7 +9,18 @@ vi.mock("../src/core/audio", async (orig) => {
     startPcmCapture: async (o: { onChunk: (b: ArrayBuffer) => void; onEnded: () => void }) => {
       audio.onChunk = o.onChunk;
       audio.onEnded = o.onEnded;
-      return { sampleRate: 16000, stop: async () => void audio.stopped++ };
+      const record = (name: string) => (...args: unknown[]) => void audio.playback.push([name, ...args]);
+      return {
+        sampleRate: 16000,
+        setPlaybackVolume: () => undefined,
+        setDelay: record("delay"),
+        clear: record("clear"),
+        mute: record("mute"),
+        setHeld: record("held"),
+        flush: record("flush"),
+        outputLatency: 0,
+        stop: async () => void audio.stopped++,
+      };
     },
   };
 });
@@ -75,6 +86,7 @@ beforeEach(() => {
   FakeWS.all = [];
   vi.stubGlobal("WebSocket", FakeWS);
   audio.stopped = 0;
+  audio.playback = [];
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -197,6 +209,72 @@ describe("TranscriptionSession", () => {
     await vi.advanceTimersByTimeAsync(600);
     expect(FakeWS.all).toHaveLength(2);
     vi.useRealTimers();
+    await s.stop();
+  });
+});
+
+describe("silencing swear words", () => {
+  const silencing = async () => {
+    const s = makeSession();
+    s.setSilenceSwears(true);
+    await s.start(fakeStream());
+    FakeWS.all[0]!.open();
+    return s;
+  };
+  const send = (seconds: number) => {
+    for (let i = 0; i < seconds * 10; i++) audio.onChunk!(chunk());
+  };
+
+  it("mutes the word before clearing the audio around it, and masks the captions", async () => {
+    const s = await silencing();
+    send(1);
+    FakeWS.all[0]!.emit(final("what the hell", 0));
+    expect(audio.playback[0]).toEqual(["delay", 2.25]);
+    const [mute, clear] = audio.playback.slice(-2);
+    expect(mute![0]).toBe("mute");
+    expect(mute![1]).toBeCloseTo(0.32);
+    expect(mute![2]).toBeCloseTo(0.68);
+    expect(clear).toEqual(["clear", 1]);
+    expect(s.getState().lines.map((l) => l.text)).toEqual(["what the …"]);
+    await s.stop();
+  });
+
+  it("changes nothing while off", async () => {
+    const s = makeSession();
+    await s.start(fakeStream());
+    FakeWS.all[0]!.open();
+    send(1);
+    FakeWS.all[0]!.emit(final("what the hell", 0));
+    expect(audio.playback).toEqual([]);
+    expect(s.getState().lines.map((l) => l.text)).toEqual(["what the hell"]);
+    await s.stop();
+  });
+
+  it("skips the outage after reconnecting, and never clears it", async () => {
+    const s = await silencing();
+    send(1);
+    FakeWS.all[0]!.emit(final("first", 0));
+    send(1); // sent, but the connection drops before Deepgram answers
+    vi.useFakeTimers();
+    FakeWS.all[0]!.serverClose(1006);
+    send(1);
+    await vi.advanceTimersByTimeAsync(600);
+    FakeWS.all[1]!.open();
+    const [name, start, end] = audio.playback.at(-1)!;
+    expect(name).toBe("mute");
+    expect(start).toBeCloseTo(1);
+    expect(end).toBeCloseTo(2.5);
+    expect(FakeWS.all[1]!.audioFrames).toBe(5);
+    vi.useRealTimers();
+    await s.stop();
+  });
+
+  it("reconnects when Deepgram stops answering on an open connection", async () => {
+    const s = await silencing();
+    send(5);
+    expect(s.getState().status).toBe("live");
+    send(2);
+    expect(s.getState().status).toBe("reconnecting");
     await s.stop();
   });
 });

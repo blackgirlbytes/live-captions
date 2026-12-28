@@ -11,10 +11,11 @@ import { createShadowRootUi } from "wxt/utils/content-script-ui/shadow-root";
 import { defineContentScript } from "wxt/utils/define-content-script";
 import { browser } from "wxt/browser";
 import { EMPTY_CAPTION } from "@heard/shared";
-import { isOverlayMessage, sendToBackground } from "@/utils/messages";
+import { isOverlayMessage, sendToBackground, sendToOffscreen } from "@/utils/messages";
 import { Overlay, createOverlayStore } from "./Overlay";
 import { OVERLAY_CSS } from "./style";
 import { watchMainVideo } from "./media";
+import { createLatePicture } from "./picture";
 
 const GUARD = "__heardOverlayMounted";
 
@@ -36,6 +37,7 @@ export default defineContentScript({
       caption: hello.caption ?? EMPTY_CAPTION,
       translation: hello.captionTranslation ?? null,
       hidden: hello.hidden,
+      silencing: hello.pictureDelayMs !== null,
     });
 
     const ui = await createShadowRootUi<Root>(ctx, {
@@ -75,6 +77,11 @@ export default defineContentScript({
       void sendToBackground({ to: "background", type: "media-state", ...change }).catch(() => undefined);
     });
 
+    const picture = createLatePicture((change) => {
+      void sendToOffscreen({ to: "offscreen", type: "playback", ...change }).catch(() => undefined);
+    });
+    picture.setDelay(hello.pictureDelayMs);
+
     const onMessage = (msg: unknown) => {
       if (!isOverlayMessage(msg)) return;
       const m = msg;
@@ -91,7 +98,12 @@ export default defineContentScript({
         case "show":
           store.set({ hidden: false });
           break;
+        case "picture-delay":
+          store.set({ silencing: m.ms !== null });
+          picture.setDelay(m.ms);
+          break;
         case "teardown":
+          if (m.failed) picture.pauseIfActive();
           teardown();
           break;
       }
@@ -101,6 +113,7 @@ export default defineContentScript({
     function teardown() {
       browser.runtime.onMessage.removeListener(onMessage);
       stopWatching();
+      picture.stop();
       document.removeEventListener("fullscreenchange", onFullscreen);
       ui.remove();
       w[GUARD] = false;

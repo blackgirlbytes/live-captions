@@ -11,6 +11,7 @@ import {
 import {
   getCaptionSettings,
   getServerUrl,
+  getSilenceSwears,
   getUserKey,
   maskKey,
   probeServer,
@@ -27,7 +28,7 @@ import {
   type SessionSnapshot,
 } from "@/utils/messages";
 
-const EMPTY: SessionSnapshot = { tabId: null, tabTitle: null, overlayHidden: false, transcript: initialTranscriptState(), dub: INITIAL_DUB_STATE };
+const EMPTY: SessionSnapshot = { tabId: null, tabTitle: null, overlayHidden: false, pictureDelayMs: null, transcript: initialTranscriptState(), dub: INITIAL_DUB_STATE };
 
 /**
  * Session snapshot from the offscreen document (via the background), kept current by
@@ -161,6 +162,27 @@ export function useCaptionSettings() {
   }, []);
 
   return [settings, update] as const;
+}
+
+/** Whether swear words are silenced (null until storage has been read). */
+export function useSilenceSwears() {
+  const [on, setOn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    void getSilenceSwears().then(setOn);
+    const onChanged = (changes: Record<string, unknown>, area: string) => {
+      if (area === "local" && STORAGE_KEYS.silenceSwears in changes) void getSilenceSwears().then(setOn);
+    };
+    browser.storage.onChanged.addListener(onChanged);
+    return () => browser.storage.onChanged.removeListener(onChanged);
+  }, []);
+
+  const update = useCallback((next: boolean) => {
+    setOn(next);
+    void browser.storage.local.set({ [STORAGE_KEYS.silenceSwears]: next });
+  }, []);
+
+  return [on, update] as const;
 }
 
 export function useServerUrl() {
