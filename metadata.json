@@ -3,7 +3,7 @@
   "checkpoint_id": "01MAYYQRSG43P3ZZXHAX3YZ2JQ",
   "strategy": "manual-commit",
   "branch": "feature/silence-swear-words",
-  "checkpoints_count": 20,
+  "checkpoints_count": 32,
   "files_touched": [
     "README.md",
     "apps/extension/README.md",
@@ -70,25 +70,32 @@
       "compact_transcript": "/2/transcript.jsonl",
       "content_hash": "/2/content_hash.txt",
       "prompt": "/2/prompt.txt"
+    },
+    {
+      "metadata": "/3/metadata.json",
+      "transcript": "/3/full.jsonl",
+      "compact_transcript": "/3/transcript.jsonl",
+      "content_hash": "/3/content_hash.txt",
+      "prompt": "/3/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 34,
-    "cache_creation_tokens": 71103,
-    "cache_read_tokens": 5062573,
-    "output_tokens": 31562,
-    "api_call_count": 17
+    "input_tokens": 152,
+    "cache_creation_tokens": 562683,
+    "cache_read_tokens": 17112164,
+    "output_tokens": 135058,
+    "api_call_count": 74
   },
   "redaction": {
-    "replacements": 129,
+    "replacements": 168,
     "layers": {
       "betterleaks": 0,
       "connection_string": 0,
       "credential_key": 0,
       "credential_value": 30,
       "credentialed_uri": 0,
-      "entropy": 67,
-      "key_context": 32,
+      "entropy": 94,
+      "key_context": 44,
       "provider_token": 0,
       "shell_stdin": 0
     }
