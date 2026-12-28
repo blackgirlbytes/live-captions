@@ -1,0 +1,84 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAYZYRN0ZP29MPDPPAB7S067",
+  "session_id": "45e162ab-3bdf-49ba-b1a0-0a3dfa480f67",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T18:52:41.076275Z",
+  "branch": "feature/silence-swear-words",
+  "checkpoints_count": 2,
+  "save_step_count": 3,
+  "files_touched": [
+    "apps/extension/entrypoints/overlay.content/picture.ts",
+    "packages/shared/src/core/audio.ts",
+    "packages/shared/test/worklet.test.ts"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-6",
+  "turn_id": "ed47386015bc",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 22,
+    "cache_creation_tokens": 114086,
+    "cache_read_tokens": 2857599,
+    "output_tokens": 17919,
+    "api_call_count": 11
+  },
+  "session_token_usage": {
+    "input_tokens": 140,
+    "cache_creation_tokens": 589113,
+    "cache_read_tokens": 14452620,
+    "output_tokens": 100189,
+    "api_call_count": 69
+  },
+  "redaction": {
+    "replacements": 36,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 22,
+      "key_context": 14,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01DYLsojMUpneQ22F24HtxHA",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "frontend-design"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "3da26b6414c2",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 459,
+        "end": 460,
+        "entry_ids": [
+          "16151570-41bc-4ae7-9f8c-b33a810b06e7"
+        ],
+        "tool_use_id": "toolu_01DYLsojMUpneQ22F24HtxHA"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01DYLsojMUpneQ22F24HtxHA"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: frontend-design",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 3
+  }
+}
