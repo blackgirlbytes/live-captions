@@ -8,9 +8,9 @@ import { HeroDemoProvider, useHeroDemo } from "./state";
 import { TranscriptCard } from "./TranscriptCard";
 import { VideoFrame } from "./VideoFrame";
 
-/** The stage backdrop: a dim room with warm stage light, like the paused frame of a talk. */
+/** The stage behind the demo: on its own frame on phones, behind the whole hero on desktop. */
 function Backdrop({ className = "" }: { className?: string }) {
-  return <div className={`hero-backdrop hero-focus pointer-events-none absolute inset-0 ${className}`} aria-hidden="true" />;
+  return <div className={`hero-focus bg-ink-900 pointer-events-none absolute inset-0 ${className}`} aria-hidden="true" />;
 }
 
 /**
@@ -114,8 +114,7 @@ function Piece({ spot, delay, className = "", children, hidden }: { spot: Spot; 
 }
 
 function DemoLayout() {
-  const { showTranscript, captionsOn, playing } = useHeroDemo();
-  const listening = captionsOn && playing;
+  const { showTranscript } = useHeroDemo();
   const t = useT("demo");
   const layout = LAYOUT;
   const boxRef = useCanvasScale(layout.w, layout.h);
@@ -138,23 +137,7 @@ function DemoLayout() {
             style={{ "--cw": `${layout.w}px`, "--ch": `${layout.h}px` } as CSSProperties}
           >
             <Piece spot={layout.video} delay={350}>
-              <div className="relative">
-                <VideoFrame />
-                <span
-                  className="absolute -top-4 -left-3 grid h-11 w-11 place-items-center rounded-full bg-ink-950 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
-                  title={listening ? t.listening : t.notListening}
-                >
-                  <span className="flex h-4 items-center gap-[3px]">
-                    {[0, 1, 2, 3].map((i) => (
-                      <span
-                        key={i}
-                        className={`w-[3px] rounded-full transition-colors ${listening ? "hero-bar bg-accent" : "h-1 bg-ink-600"}`}
-                        style={{ animationDelay: `${i * 140}ms` }}
-                      />
-                    ))}
-                  </span>
-                </span>
-              </div>
+              <VideoFrame />
             </Piece>
 
             <Piece spot={layout.controls} delay={950} className="z-20 mt-4 flex justify-center">

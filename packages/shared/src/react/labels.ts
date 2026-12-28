@@ -159,14 +159,10 @@ export interface DubbingLabels {
   language: string;
   /** Opens the dubbing settings. */
   settingsButton: string;
-  /** Short reminder shown next to the language before dubbing is on. */
-  extraCost: string;
   /** Heading of the accent choice (only for languages with several accents). */
   accent: string;
   /** Name of an accent's region ("BR" → "Brazil"); English names when unset. */
   regionName?: (code: string) => string;
-  /** How voices are chosen. */
-  voicesNote: string;
   costNote: string;
   unavailable: string;
   failed: (error: string) => string;
@@ -196,9 +192,7 @@ export const DEFAULT_DUBBING_LABELS: DubbingLabels = {
   delay: (s) => `${s.toFixed(1)} s behind`,
   language: "Hear it in",
   settingsButton: "Dubbing settings",
-  extraCost: "extra Deepgram usage",
   accent: "Accent",
-  voicesNote: "Each speaker gets their own voice, lower or higher to match how they sound.",
   costNote:
     "Dubbing sends the translated text to Deepgram for text-to-speech, which is billed separately from captions. Nothing is recorded.",
   unavailable: "Live dubbing isn’t available here.",

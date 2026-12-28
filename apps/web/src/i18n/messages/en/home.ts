@@ -12,7 +12,7 @@ export const home = {
     play: "Play the Heard intro video",
   },
   examples: {
-    msRachel: "Live toddler learning",
+    natGeoKids: "Live animal stories",
     skyNews: "Live 24/7 news",
   },
   form: {

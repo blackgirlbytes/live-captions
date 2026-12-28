@@ -13,7 +13,6 @@ export const watch: typeof en = {
     start: "Untertitel starten",
     stop: "Stoppen",
     waiting: "Warte auf Chrome…",
-    livestream: "Live",
     showCaptions: "Untertitel anzeigen",
     showCaptionsTitle: "Untertitel anzeigen (c)",
     panel: "Transkript-Bereich",
@@ -25,7 +24,6 @@ export const watch: typeof en = {
     exitFullscreenTitle: "Vollbild beenden (f)",
   },
   hints: {
-    idle: "Hier erscheinen die Untertitel. Klicke auf Untertitel starten.",
     unsupported: "Untertitel brauchen Chrome oder Edge auf einem Computer.",
     connecting: "Verbinde…",
     paused: "Pausiert. Untertitel laufen weiter, sobald das Video spielt.",
@@ -42,12 +40,11 @@ export const watch: typeof en = {
   },
   transcript: {
     title: "Transkript",
-    lineCount: (n) => `${n} ${n === 1 ? "Zeile" : "Zeilen"}`,
     privacy: "Transkripte bleiben in diesem Tab und werden nirgends gespeichert. Lade eins herunter, um es zu behalten.",
     emptyLive: "Hört zu… das Transkript füllt sich, während gesprochen wird.",
     emptyConnecting: "Verbinde mit Deepgram…",
     emptyPaused: "Starte das Video, um das Transkript zu beginnen.",
-    emptyIdle: "Klicke auf Untertitel starten und teile diesen Tab. Jede Zeile landet hier – klicke auf einen Zeitstempel, um zurückzuspringen.",
+    emptyIdle: "Dein Transkript erscheint hier. Du kannst es durchsuchen und herunterladen.",
     emptyUnsupported: "Öffne Heard in Chrome oder Edge auf einem Computer, um Videos zu transkribieren.",
   },
   playerError: {
@@ -63,11 +60,10 @@ export const watch: typeof en = {
     close: "Einstellungen schließen",
   },
   guide: {
-    title: "Lass Heard diesen Tab hören",
+    title: "Audio dieses Tabs teilen",
     subtitle: "Chrome fragt gleich, was geteilt werden soll. Das solltest du wählen.",
     close: "Schließen",
     steps: [
-      { title: "Klicke auf Untertitel starten", body: "Heard bittet Chrome, nur diesen Tab zu hören." },
       { title: "Wähle „Dieser Tab“", body: "Chromes Freigabe-Auswahl öffnet sich. Wähle den Tab, in dem du schaust." },
       { title: "Lass „Tab-Audio teilen“ an", body: "Dieser Schalter schickt den Ton des Videos an Heard. Dann auf Teilen klicken." },
     ],

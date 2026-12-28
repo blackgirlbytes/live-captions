@@ -118,17 +118,6 @@ export function VideoFrame() {
         </span>
       </button>
 
-      {captionsOn ? (
-        <span className="pointer-events-none absolute top-3 right-3 inline-flex xl:right-auto xl:left-12 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-live backdrop-blur">
-          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-live" />
-          {t.video.liveCaptions}
-        </span>
-      ) : (
-        <span className="pointer-events-none absolute top-3 right-3 inline-flex xl:right-auto xl:left-12 items-center whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-ink-400 backdrop-blur">
-          {t.video.captionsOff}
-        </span>
-      )}
-
       {/* At most two caption lines; older lines roll off the top as words arrive. */}
       <div
         aria-hidden="true"

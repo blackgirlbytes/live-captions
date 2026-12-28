@@ -13,7 +13,7 @@ export const home: typeof en = {
     play: "Reproducir el video de presentación de Heard",
   },
   examples: {
-    msRachel: "Aprendizaje infantil en vivo",
+    natGeoKids: "Historias de animales en vivo",
     skyNews: "Noticias en vivo 24/7",
   },
   form: {

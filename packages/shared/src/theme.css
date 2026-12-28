@@ -23,12 +23,6 @@
 
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-
-  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.82); }
-  }
 }
 
 .heard-scroll {

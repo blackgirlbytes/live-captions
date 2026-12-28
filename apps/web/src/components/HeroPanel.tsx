@@ -10,9 +10,9 @@ import { UrlForm } from "@/components/UrlForm";
 import { EXTENSION_STORE_URL } from "@/lib/links";
 import { watchHref } from "@/lib/providers";
 
-const EXAMPLES: { label: string; detail: "msRachel" | "skyNews"; live: boolean; url: string }[] = [
-  { label: "Ms Rachel", detail: "msRachel", live: true, url: "https://www.youtube.com/watch?v=jBvzOfT8_44" },
-  { label: "Sky News", detail: "skyNews", live: true, url: "https://www.youtube.com/watch?v=53SxFKpbKDE" },
+const EXAMPLES: { label: string; detail: "natGeoKids" | "skyNews"; url: string }[] = [
+  { label: "Nat Geo Kids", detail: "natGeoKids", url: "https://www.youtube.com/watch?v=0-RTk1cQ3lU" },
+  { label: "Sky News", detail: "skyNews", url: "https://www.youtube.com/watch?v=53SxFKpbKDE" },
 ];
 
 export type HeroTab = "home" | "how" | "privacy";
@@ -120,21 +120,19 @@ export function HeroPanel() {
 function HomeTab() {
   const t = useT("home");
   return (
-    <>
-      <div className="pt-14 sm:pt-20 xl:my-auto xl:py-8">
-        <h1 className="font-display text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.035em] text-balance text-ink-100 sm:text-6xl xl:text-[4rem] 2xl:text-[5.25rem]">
-          {t.hero.title}
-        </h1>
-        <p className="mt-6 max-w-[29rem] text-[1.0625rem] leading-relaxed text-ink-400 2xl:max-w-[36rem] 2xl:text-xl">
-          {t.hero.body}
-        </p>
-        <div className="mt-9 max-w-[32rem] 2xl:max-w-[36rem]">
-          <UrlForm autoFocus />
-        </div>
+    <div className="pt-14 sm:pt-20 xl:my-auto xl:py-8">
+      <h1 className="font-display text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.035em] text-balance text-ink-100 sm:text-6xl xl:text-[4rem] 2xl:text-[5.25rem]">
+        {t.hero.title}
+      </h1>
+      <p className="mt-6 max-w-[29rem] text-[1.0625rem] leading-relaxed text-ink-300 2xl:max-w-[36rem] 2xl:text-xl">
+        {t.hero.body}
+      </p>
+      <div className="mt-9 max-w-[32rem] 2xl:max-w-[36rem]">
+        <UrlForm autoFocus />
       </div>
 
-      <div className="mt-10 xl:mt-0">
-        <p className="text-sm text-ink-500">{t.hero.orTry}</p>
+      <div className="mt-10">
+        <p className="text-sm text-ink-300">{t.hero.orTry}</p>
         <div className="-mx-1.5 mt-3 grid max-w-[33rem] 2xl:max-w-[37rem] gap-2 sm:grid-cols-2 sm:gap-4">
           {EXAMPLES.map((ex) => (
             <Link
@@ -142,32 +140,23 @@ function HomeTab() {
               href={watchHref(ex.url)}
               className="group flex items-center gap-3 rounded-2xl p-1.5 pr-3 transition-colors hover:bg-ink-900"
             >
-              <span
-                className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ring-1 ring-white/10 ${
-                  ex.live ? "bg-live/15 text-live" : "bg-ink-800 text-ink-100"
-                }`}
-                aria-hidden="true"
-              >
-                {ex.live ? (
-                  <span className="h-2.5 w-2.5 animate-pulse-dot rounded-full bg-live" />
-                ) : (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M7 4.5v15l13-7.5z" />
-                  </svg>
-                )}
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink-800 text-ink-100" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M7 4.5v15l13-7.5z" />
+                </svg>
               </span>
               <span className="min-w-0 leading-tight">
                 <span className="block font-medium text-ink-100">{ex.label}</span>
-                <span className="block truncate text-sm text-ink-500 group-hover:text-ink-400">{t.examples[ex.detail]}</span>
+                <span className="block truncate text-sm text-ink-300 group-hover:text-ink-200">{t.examples[ex.detail]}</span>
               </span>
             </Link>
           ))}
         </div>
-        <Link href="/extension/privacy" className="mt-5 inline-block text-xs text-ink-500 underline-offset-4 hover:text-ink-200 hover:underline">
+        <Link href="/extension/privacy" className="mt-5 inline-block text-xs text-ink-300 underline-offset-4 hover:text-ink-100 hover:underline">
           {t.privacy.policyLink}
         </Link>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -286,7 +275,7 @@ function NoSaveArt() {
         <div className="mt-2 h-1.5 w-20 rounded-full bg-ink-700" />
         <div className="mt-1.5 h-1.5 w-16 rounded-full bg-ink-700" />
       </div>
-      <span className="absolute top-1/2 left-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_25%,transparent)]">
+      <span className="absolute top-1/2 left-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-accent-ink">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>

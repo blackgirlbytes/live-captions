@@ -8,7 +8,7 @@ export const pt: ExtensionMessages = {
   common: {
     thisTab: "Esta aba",
     untitledTab: "Aba sem título",
-    privacy: "Depois que você clica em Iniciar, o áudio da guia vai para o Deepgram gerar legendas. As transcrições não são salvas.",
+    privacy: "Com as legendas ativadas, o áudio da guia vai para o Deepgram. As transcrições não são salvas.",
     addKeyTitle: "Adicione uma chave de API do Deepgram para começar.",
     addKeyLink: "Adicione sua chave →",
     checkKey: "Verificar sua chave",
@@ -32,9 +32,7 @@ export const pt: ExtensionMessages = {
     openWeb: "Abrir o Heard na web",
   },
   panel: {
-    capturingHere: "Capturando esta aba",
     capturingOther: "Capturando outra aba",
-    currentTab: "Aba atual",
     stop: "Parar",
     start: "Iniciar",
     starting: "Iniciando…",
@@ -52,7 +50,6 @@ export const pt: ExtensionMessages = {
   interface: {
     title: "Idioma da interface",
     auto: (name) => `Igual ao Chrome (${name})`,
-    note: "Muda os botões e as mensagens da extensão. Os idiomas das legendas ficam em Estilo das legendas.",
   },
   style: {
     title: "Estilo das legendas",
@@ -88,7 +85,7 @@ export const pt: ExtensionMessages = {
   server: {
     title: "URL do servidor",
     unused: "Não é usada enquanto sua própria chave do Deepgram estiver salva.",
-    about: "Sem uma chave sua, um servidor do Heard emite tokens temporários do Deepgram; a chave de API fica no servidor.",
+    about: "Usada quando você não tem uma chave própria do Deepgram salva.",
     label: "URL do servidor",
     save: "Salvar",
     invalid: "Digite uma URL HTTPS ou http://localhost:3100 para uso local.",

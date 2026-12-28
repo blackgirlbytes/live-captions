@@ -13,7 +13,6 @@ export const watch: typeof en = {
     start: "Iniciar legendas",
     stop: "Parar legendas",
     waiting: "Aguardando o Chrome…",
-    livestream: "Ao vivo",
     showCaptions: "Mostrar legendas",
     showCaptionsTitle: "Mostrar legendas (c)",
     panel: "Painel de transcrição",
@@ -25,7 +24,6 @@ export const watch: typeof en = {
     exitFullscreenTitle: "Sair da tela cheia (f)",
   },
   hints: {
-    idle: "As legendas aparecem aqui. Clique em Iniciar legendas.",
     unsupported: "As legendas precisam do Chrome ou Edge em um computador.",
     connecting: "Conectando…",
     paused: "Pausado. As legendas continuam quando o vídeo tocar.",
@@ -42,12 +40,11 @@ export const watch: typeof en = {
   },
   transcript: {
     title: "Transcrição",
-    lineCount: (n) => `${n} linha${n === 1 ? "" : "s"}`,
     privacy: "As transcrições ficam nesta aba e não são salvas em lugar nenhum. Baixe para guardar uma.",
     emptyLive: "Ouvindo… a transcrição vai sendo preenchida conforme as pessoas falam.",
     emptyConnecting: "Conectando à Deepgram…",
     emptyPaused: "Dê play no vídeo para começar a transcrição.",
-    emptyIdle: "Clique em Iniciar legendas e compartilhe esta aba. Cada fala aparece aqui; clique em um horário para voltar.",
+    emptyIdle: "Sua transcrição aparecerá aqui. Você poderá pesquisar e baixar.",
     emptyUnsupported: "Abra o Heard no Chrome ou Edge em um computador para transcrever vídeos.",
   },
   playerError: {
@@ -63,11 +60,10 @@ export const watch: typeof en = {
     close: "Fechar configurações",
   },
   guide: {
-    title: "Deixe o Heard ouvir esta aba",
+    title: "Compartilhe o áudio desta aba",
     subtitle: "O Chrome vai perguntar o que compartilhar. Veja o que escolher.",
     close: "Fechar",
     steps: [
-      { title: "Clique em Iniciar legendas", body: "O Heard pede ao Chrome para ouvir só esta aba." },
       { title: "Escolha “Esta aba”", body: "O seletor de compartilhamento do Chrome abre. Escolha a aba em que você está assistindo." },
       { title: "Deixe “Compartilhar áudio da aba” ligado", body: "Essa opção envia o som do vídeo ao Heard. Depois clique em Compartilhar." },
     ],

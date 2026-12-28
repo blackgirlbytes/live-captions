@@ -3,7 +3,7 @@
 import { CloseIcon } from "@heard/shared/react";
 import { useEffect, useId, useRef } from "react";
 import { useT } from "@/i18n/I18nProvider";
-import { CAPTURE_STEPS } from "./StepArt";
+import { GUIDE_STEP_ART } from "./StepArt";
 
 export interface StartGuideProps {
   onShare: () => void;
@@ -54,7 +54,7 @@ export function StartGuide({ onShare, onClose, busy, error, skipNextTime, onSkip
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="sheet-in max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-ink-900 p-6 shadow-2xl ring-1 ring-ink-700 sm:rounded-3xl sm:p-8"
+        className="sheet-in max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-ink-900 p-6 shadow-2xl ring-1 ring-ink-700 sm:rounded-3xl sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -68,15 +68,15 @@ export function StartGuide({ onShare, onClose, busy, error, skipNextTime, onSkip
           </button>
         </div>
 
-        <ol className="mt-6 grid gap-5 sm:grid-cols-3">
-          {CAPTURE_STEPS.map((step, i) => (
+        <ol className="mt-6 grid gap-5 sm:grid-cols-2">
+          {GUIDE_STEP_ART.map((Art, i) => (
             <li key={i}>
-              <step.Art />
+              <Art />
               <div className="mt-3 flex gap-3">
                 <span className="font-display text-lg leading-tight font-semibold text-accent tabular-nums">{i + 1}</span>
                 <div>
-                  <h3 className="text-sm font-semibold text-ink-100">{t.steps[i]?.title ?? step.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-400">{t.steps[i]?.body ?? step.body}</p>
+                  <h3 className="text-sm font-semibold text-ink-100">{t.steps[i]?.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-400">{t.steps[i]?.body}</p>
                 </div>
               </div>
             </li>

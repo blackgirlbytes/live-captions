@@ -32,7 +32,7 @@ export function WatchShell({ url }: { url: string }) {
             <Logo />
           </span>
           <div className="min-w-0 flex-1 sm:max-w-xl">
-            <UrlForm key={url} size="compact" initialValue={url} />
+            <UrlForm key={url} size="compact" initialValue={url} quiet={resolved?.ok} />
           </div>
           <LanguagePicker className="ml-auto shrink-0" />
         </div>

@@ -8,7 +8,7 @@ export const de: ExtensionMessages = {
   common: {
     thisTab: "Dieser Tab",
     untitledTab: "Tab ohne Titel",
-    privacy: "Nach dem Klick auf Start wird das Audio des Tabs für Untertitel an Deepgram gesendet. Transkripte werden nicht gespeichert.",
+    privacy: "Bei eingeschalteten Untertiteln wird das Audio des Tabs an Deepgram gesendet. Transkripte werden nicht gespeichert.",
     addKeyTitle: "Füge einen Deepgram-API-Schlüssel hinzu, um zu starten.",
     addKeyLink: "Schlüssel hinzufügen →",
     checkKey: "Schlüssel prüfen",
@@ -32,9 +32,7 @@ export const de: ExtensionMessages = {
     openWeb: "Heard im Web öffnen",
   },
   panel: {
-    capturingHere: "Dieser Tab wird erfasst",
     capturingOther: "Ein anderer Tab wird erfasst",
-    currentTab: "Aktueller Tab",
     stop: "Stoppen",
     start: "Starten",
     starting: "Startet…",
@@ -52,7 +50,6 @@ export const de: ExtensionMessages = {
   interface: {
     title: "Sprache der Oberfläche",
     auto: (name) => `Wie Chrome (${name})`,
-    note: "Ändert die Schaltflächen und Meldungen der Erweiterung. Untertitelsprachen findest du unter Untertitel-Stil.",
   },
   style: {
     title: "Untertitel-Stil",
@@ -88,7 +85,7 @@ export const de: ExtensionMessages = {
   server: {
     title: "Server-URL",
     unused: "Wird nicht genutzt, solange dein eigener Deepgram-Schlüssel gespeichert ist.",
-    about: "Ohne eigenen Schlüssel stellt ein Heard-Server kurzlebige Deepgram-Tokens aus; sein API-Schlüssel bleibt auf dem Server.",
+    about: "Wird genutzt, wenn du keinen eigenen Deepgram-Schlüssel gespeichert hast.",
     label: "Server-URL",
     save: "Speichern",
     invalid: "Gib eine HTTPS-URL ein oder http://localhost:3100 für die lokale Nutzung.",

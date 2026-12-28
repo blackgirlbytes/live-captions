@@ -83,7 +83,7 @@ export function LanguageSettings({
 
   return (
     <fieldset className="space-y-5">
-      <legend className="mb-3 text-xs font-semibold tracking-wide text-ink-300 uppercase">{L.legend}</legend>
+      <legend className="mb-3 text-sm font-medium text-ink-100">{L.legend}</legend>
       <div className="space-y-2">
         <span id={`${id}-spoken`} className="block text-sm text-ink-200">
           {L.spoken}

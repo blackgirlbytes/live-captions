@@ -13,7 +13,7 @@ export const en = {
   common: {
     thisTab: "This tab",
     untitledTab: "Untitled tab",
-    privacy: "After you press Start, tab audio goes to Deepgram for captions. Transcripts are not saved.",
+    privacy: "When captions are on, the tab's audio goes to Deepgram. Transcripts are not saved.",
     addKeyTitle: "Add a Deepgram API key to start.",
     addKeyLink: "Add your key →",
     checkKey: "Check your key",
@@ -37,9 +37,7 @@ export const en = {
     openWeb: "Open Heard web",
   },
   panel: {
-    capturingHere: "Capturing this tab",
     capturingOther: "Capturing another tab",
-    currentTab: "Current tab",
     stop: "Stop",
     start: "Start",
     starting: "Starting…",
@@ -57,7 +55,6 @@ export const en = {
   interface: {
     title: "Interface language",
     auto: (name: string) => `Same as Chrome (${name})`,
-    note: "Changes the extension's buttons and messages. Caption languages are under Caption style.",
   },
   style: {
     title: "Caption style",
@@ -93,7 +90,7 @@ export const en = {
   server: {
     title: "Server URL",
     unused: "Not used while your own Deepgram key is saved.",
-    about: "Without a key of your own, a Heard server issues short-lived Deepgram tokens; its API key stays on the server.",
+    about: "Used when you haven't saved your own Deepgram key.",
     label: "Server URL",
     save: "Save",
     invalid: "Enter an HTTPS URL, or http://localhost:3100 for local use.",

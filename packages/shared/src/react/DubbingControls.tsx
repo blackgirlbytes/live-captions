@@ -6,16 +6,6 @@ import { SettingsIcon } from "./icons";
 import { DEFAULT_DUBBING_LABELS, type DubbingLabels } from "./labels";
 import { Select } from "./Select";
 
-const DOT: Record<DubStatus, string> = {
-  off: "bg-ink-500",
-  connecting: "bg-accent animate-pulse",
-  listening: "bg-ok",
-  translating: "bg-accent",
-  playing: "bg-ok animate-pulse",
-  reconnecting: "bg-accent animate-pulse",
-  unavailable: "bg-live",
-};
-
 /* ------------------------------ bar ------------------------------ */
 
 export interface DubbingBarProps {
@@ -60,7 +50,6 @@ export function DubbingBar({
   notice,
   readiness,
   labels,
-  languageName: nameOf = languageName,
   titleClassName = "text-sm leading-tight font-semibold text-ink-100",
   className = "",
 }: DubbingBarProps) {
@@ -69,13 +58,12 @@ export function DubbingBar({
   const status: DubStatus = enabled ? state.status : "off";
   const failed = enabled && status === "unavailable" && state.error;
 
-  let line: string;
+  // The switch already says "off", and the settings below cover language and cost.
+  let line = "";
   if (!available) line = L.status.unavailable;
-  else if (enabled) {
-    line = L.status[status];
-    if (state.delayMs !== null && status !== "unavailable") line += ` · ${L.delay(state.delayMs / 1000)}`;
-  } else if (sessionRunning) line = `${nameOf(settings.language)} · ${L.extraCost}`;
-  else line = L.needsSession;
+  else if (enabled) line = L.status[status];
+  else if (!sessionRunning) line = L.needsSession;
+  const delay = enabled && status !== "unavailable" && state.delayMs !== null ? L.delay(state.delayMs / 1000) : null;
 
   return (
     <div className={className}>
@@ -84,11 +72,11 @@ export function DubbingBar({
           <p id={`${id}-title`} className={titleClassName}>
             {L.title}
           </p>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-400" role="status" aria-live="polite">
-            <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${DOT[status]}`} />
+          <p className="mt-0.5 flex min-h-4 items-center gap-3 text-xs text-ink-400" role="status" aria-live="polite">
             <span className="min-w-0 truncate" title={line}>
               {line}
             </span>
+            {delay && <span className="shrink-0 tabular-nums">{delay}</span>}
           </p>
         </div>
         {onOpenSettings && (
@@ -192,7 +180,7 @@ export function DubbingSettings({
         </div>
       )}
       <p className="text-xs leading-relaxed text-ink-400">
-        {L.voicesNote} {L.costNote}
+        {L.costNote}
       </p>
     </div>
   );

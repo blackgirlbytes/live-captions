@@ -13,7 +13,6 @@ export const watch: typeof en = {
     start: "字幕を開始",
     stop: "字幕を停止",
     waiting: "Chrome を待っています…",
-    livestream: "ライブ",
     showCaptions: "字幕を表示",
     showCaptionsTitle: "字幕を表示 (c)",
     panel: "文字起こしパネル",
@@ -25,7 +24,6 @@ export const watch: typeof en = {
     exitFullscreenTitle: "全画面を終了 (f)",
   },
   hints: {
-    idle: "ここに字幕が出ます。「字幕を開始」を押してください。",
     unsupported: "字幕にはパソコンの Chrome か Edge が必要です。",
     connecting: "接続中…",
     paused: "一時停止中。動画を再生すると字幕も再開します。",
@@ -42,12 +40,11 @@ export const watch: typeof en = {
   },
   transcript: {
     title: "文字起こし",
-    lineCount: (n) => `${n} 行`,
     privacy: "文字起こしはこのタブ内だけにあり、どこにも保存されません。残すにはダウンロードしてください。",
     emptyLive: "聞き取り中… 話すにつれて文字起こしが増えていきます。",
     emptyConnecting: "Deepgram に接続中…",
     emptyPaused: "動画を再生すると文字起こしが始まります。",
-    emptyIdle: "「字幕を開始」を押してこのタブを共有してください。各行がここに表示され、時刻をクリックするとその場面に戻れます。",
+    emptyIdle: "ここに文字起こしが表示されます。検索やダウンロードもできます。",
     emptyUnsupported: "動画を文字起こしするには、パソコンの Chrome か Edge で Heard を開いてください。",
   },
   playerError: {
@@ -63,11 +60,10 @@ export const watch: typeof en = {
     close: "設定を閉じる",
   },
   guide: {
-    title: "Heard にこのタブの音を聞かせる",
+    title: "このタブの音声を共有",
     subtitle: "Chrome が共有する内容を尋ねます。選ぶものはこちらです。",
     close: "閉じる",
     steps: [
-      { title: "「字幕を開始」を押す", body: "Heard は Chrome にこのタブの音だけを聞くよう求めます。" },
       { title: "「このタブ」を選ぶ", body: "Chrome の共有画面が開きます。視聴中のタブを選んでください。" },
       { title: "「タブの音声も共有」をオンのままに", body: "このスイッチで動画の音が Heard に届きます。最後に「共有」を押します。" },
     ],

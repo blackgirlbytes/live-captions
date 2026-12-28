@@ -13,7 +13,6 @@ import {
   CaptionText,
   ExternalIcon,
   PanelIcon,
-  PlayIcon,
   StatusBadge,
   StopIcon,
   TranscriptToolbar,
@@ -81,7 +80,6 @@ export function WatchExperience({ url }: { url: string }) {
   const [playerReady, setPlayerReady] = useState(false);
   const [playerError, setPlayerError] = useState<PlayerError | null>(null);
   const [title, setTitle] = useState<string | null>(null);
-  const [isLive, setIsLive] = useState(video.maybeLive);
   const [currentTime, setCurrentTime] = useState(0);
 
   const [settings, setSettingsState] = useState<CaptionSettings>(loadCaptionSettings);
@@ -140,7 +138,6 @@ export function WatchExperience({ url }: { url: string }) {
           applyPlayerState(state);
           const a = adapterRef.current;
           if (a) {
-            setIsLive(a.isLive());
             setTitle((t) => a.getTitle() ?? t);
           }
         },
@@ -180,8 +177,7 @@ export function WatchExperience({ url }: { url: string }) {
       prev = { t, at, state };
       setCurrentTime((c) => (Math.abs(c - t) >= 0.2 ? t : c));
       if (++ticks % 8 === 0) {
-        // Title / live flag can arrive late (e.g. once a livestream starts playing).
-        setIsLive(a.isLive());
+        // The title can arrive late (e.g. once a livestream starts playing).
         setTitle((old) => a.getTitle() ?? old);
       }
     }, POLL_MS);
@@ -318,7 +314,8 @@ export function WatchExperience({ url }: { url: string }) {
   const iconBtn =
     "inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-300 transition-colors hover:bg-ink-800 hover:text-ink-100 aria-pressed:text-accent disabled:opacity-40";
 
-  const captionHint = playerError ? null : hintFor(ts.status, support.ok, t);
+  const captionHint = playerError ? null : hintFor(ts.status, t);
+  const captionsBelow = placement === "below" && settings.enabled;
   // Settings open in the sidebar (in the transcript's place), or beside the video in fullscreen.
   const sidebarSettings = settingsOpen && !fullscreen;
   const sidebarOpen = panelOpen || sidebarSettings;
@@ -343,7 +340,7 @@ export function WatchExperience({ url }: { url: string }) {
           )}
           {/* Controls: above the video, so captions sit directly under the picture. */}
           <div className={`flex flex-wrap items-center gap-2 border-ink-800 bg-ink-900 px-3 py-2.5 sm:px-4 ${fullscreen ? "" : "lg:rounded-t-2xl lg:border-x lg:border-t"}`}>
-            {running ? (
+            {running && (
               <button
                 type="button"
                 onClick={() => void session.stop()}
@@ -351,22 +348,8 @@ export function WatchExperience({ url }: { url: string }) {
               >
                 <StopIcon size={14} /> {t.player.stop}
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onStartClick}
-                disabled={!support.ok || requesting || Boolean(playerError)}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <PlayIcon size={14} /> {requesting ? t.player.waiting : t.player.start}
-              </button>
             )}
             <StatusBadge status={ts.status} labels={ui.status} />
-            {isLive && (
-              <span className="hidden items-center rounded-full bg-ink-800 px-2.5 py-1 text-xs font-medium text-ink-300 ring-1 ring-ink-700 sm:inline-flex">
-                {t.player.livestream}
-              </span>
-            )}
             <p className="hidden min-w-0 flex-1 truncate px-1 text-sm text-ink-400 md:block" title={title ?? undefined}>
               {title}
             </p>
@@ -425,7 +408,7 @@ export function WatchExperience({ url }: { url: string }) {
 
           <div
             className={`stage-player relative aspect-video max-h-[calc(100dvh-15rem)] w-full overflow-hidden bg-black ${
-              placement === "below" && settings.enabled ? "" : "lg:rounded-b-2xl"
+              !running || captionsBelow ? "" : "lg:rounded-b-2xl"
             }`}
             // Each provider's terms set the smallest player it allows (YouTube 200×200, Twitch 400×300).
             style={{ minWidth: provider.capabilities.minPlayerSize.width, minHeight: provider.capabilities.minPlayerSize.height }}
@@ -438,7 +421,25 @@ export function WatchExperience({ url }: { url: string }) {
             )}
           </div>
 
-          {placement === "below" && settings.enabled && <CaptionBar caption={ts.caption} settings={settings} translation={captionTranslation} hint={captionHint} />}
+          {running ? (
+            captionsBelow && <CaptionBar caption={ts.caption} settings={settings} translation={captionTranslation} hint={captionHint} />
+          ) : (
+            // Shown even when captions are hidden: it's the only way to start.
+            <div className="flex items-center justify-center bg-black px-4 py-2.5 lg:rounded-b-2xl" style={{ minHeight: captionBarHeight(settings) }}>
+              {support.ok ? (
+                <button
+                  type="button"
+                  onClick={onStartClick}
+                  disabled={requesting || Boolean(playerError)}
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <CaptionsIcon size={18} /> {requesting ? t.player.waiting : t.player.start}
+                </button>
+              ) : (
+                <p className="text-center text-sm text-ink-400">{t.hints.unsupported}</p>
+              )}
+            </div>
+          )}
 
           {guideOpen && (
             <StartGuide
@@ -495,12 +496,7 @@ export function WatchExperience({ url }: { url: string }) {
         >
           {sidebarSettings && settingsPanel}
           <div className={sidebarSettings ? "hidden" : "contents"}>
-          <div className="flex items-center justify-between gap-3 px-4 pt-4">
-            <h2 className="font-display text-lg font-semibold tracking-tight text-ink-100">{t.transcript.title}</h2>
-            <span className="text-xs text-ink-500 tabular-nums">
-              {ts.lines.length > 0 ? t.transcript.lineCount(ts.lines.length) : ""}
-            </span>
-          </div>
+          <h2 className="px-4 pt-4 font-display text-lg font-semibold tracking-tight text-ink-100">{t.transcript.title}</h2>
           <TranscriptToolbar lines={ts.lines} query={query} onQueryChange={setQuery} fileName={fileName} className="px-3 py-3" labels={ui.toolbar} />
           <TranscriptView
             lines={ts.lines}
@@ -529,6 +525,10 @@ export function WatchExperience({ url }: { url: string }) {
 
 /* ------------------------------ pieces ------------------------------ */
 
+/** Room for the configured number of lines, so the layout doesn't jump when captions start. */
+function captionBarHeight(settings: CaptionSettings): string {
+  return `calc(${settings.maxLines * settings.fontSize * 1.35}px + 1.25rem)`;
+}
 
 function CaptionBar({
   caption,
@@ -541,21 +541,19 @@ function CaptionBar({
   translation: string | null;
   hint: string | null;
 }) {
-  // Reserve room for the configured number of lines so the layout doesn't jump.
-  const minHeight = `calc(${settings.maxLines * settings.fontSize * 1.35}px + 1.25rem)`;
   return (
-    <div className="relative flex items-center justify-center bg-black px-4 py-2.5 lg:rounded-b-2xl" style={{ minHeight }}>
+    <div className="relative flex items-center justify-center bg-black px-4 py-2.5 lg:rounded-b-2xl" style={{ minHeight: captionBarHeight(settings) }}>
       {hint && !caption.text && <p className="pointer-events-none absolute inset-x-4 text-center text-sm text-ink-500">{hint}</p>}
       <CaptionText caption={caption} settings={settings} translation={translation} className="relative w-full" />
     </div>
   );
 }
 
-function hintFor(status: TranscriptionStatus, supported: boolean, t: WatchT): string | null {
+function hintFor(status: TranscriptionStatus, t: WatchT): string | null {
   switch (status) {
     case "idle":
     case "error":
-      return supported ? t.hints.idle : t.hints.unsupported;
+      return null;
     case "connecting":
       return t.hints.connecting;
     case "paused":

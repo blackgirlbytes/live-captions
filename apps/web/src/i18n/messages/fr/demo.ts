@@ -2,8 +2,6 @@ import type { demo as en } from "../en/demo";
 
 export const demo: typeof en = {
   group: "Essayez Heard : un lecteur de démonstration avec sous-titres en direct, la fenêtre de l’extension Chrome et la transcription",
-  listening: "À l’écoute",
-  notListening: "En pause",
   startCaptions: "Sous-titrer",
   stopCaptions: "Arrêter",
   popup: {
@@ -36,8 +34,6 @@ export const demo: typeof en = {
   video: {
     play: "Lire la vidéo",
     pause: "Mettre en pause",
-    liveCaptions: "Sous-titres en direct",
-    captionsOff: "Sous-titres désactivés",
     seek: "Position",
     seekValue: (now: string, total: string) => `${now} sur ${total}`,
   },

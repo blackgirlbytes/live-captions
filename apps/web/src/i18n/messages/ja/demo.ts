@@ -2,8 +2,6 @@ import type { demo as en } from "../en/demo";
 
 export const demo: typeof en = {
   group: "Heard を試す：ライブ字幕付きのデモプレーヤー、Chrome 拡張機能のポップアップ、文字起こし",
-  listening: "聞き取り中",
-  notListening: "停止中",
   startCaptions: "字幕を開始",
   stopCaptions: "字幕を停止",
   popup: {
@@ -36,8 +34,6 @@ export const demo: typeof en = {
   video: {
     play: "動画を再生",
     pause: "動画を一時停止",
-    liveCaptions: "ライブ字幕",
-    captionsOff: "字幕オフ",
     seek: "再生位置",
     seekValue: (now: string, total: string) => `${now} / ${total}`,
   },

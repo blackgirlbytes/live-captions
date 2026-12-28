@@ -8,7 +8,7 @@ export const ja: ExtensionMessages = {
   common: {
     thisTab: "このタブ",
     untitledTab: "無題のタブ",
-    privacy: "「開始」を押すと、タブの音声が字幕作成のため Deepgram に送信されます。文字起こしは保存されません。",
+    privacy: "字幕がオンの間、タブの音声は Deepgram に送信されます。文字起こしは保存されません。",
     addKeyTitle: "開始するには Deepgram API キーを追加してください。",
     addKeyLink: "キーを追加 →",
     checkKey: "キーを確認",
@@ -32,9 +32,7 @@ export const ja: ExtensionMessages = {
     openWeb: "Heard ウェブを開く",
   },
   panel: {
-    capturingHere: "このタブを取り込み中",
     capturingOther: "別のタブを取り込み中",
-    currentTab: "現在のタブ",
     stop: "停止",
     start: "開始",
     starting: "開始中…",
@@ -52,7 +50,6 @@ export const ja: ExtensionMessages = {
   interface: {
     title: "表示言語",
     auto: (name) => `Chrome に合わせる（${name}）`,
-    note: "拡張機能のボタンとメッセージの言語を変更します。字幕の言語は「字幕スタイル」で選べます。",
   },
   style: {
     title: "字幕スタイル",
@@ -88,7 +85,7 @@ export const ja: ExtensionMessages = {
   server: {
     title: "サーバー URL",
     unused: "ご自身の Deepgram キーを保存している間は使われません。",
-    about: "ご自身のキーがない場合は、Heard のサーバーが有効期間の短い Deepgram トークンを発行します。API キーはサーバー上に留まります。",
+    about: "ご自身の Deepgram キーを保存していない場合に使われます。",
     label: "サーバー URL",
     save: "保存",
     invalid: "HTTPS の URL を入力してください。ローカルでは http://localhost:3100 も使えます。",

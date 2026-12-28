@@ -6,7 +6,7 @@ export { parseTwitchUrl, formatTwitchTime } from "./parse";
 
 let nextId = 0;
 
-function createAdapter(player: TwitchPlayer, wrapper: HTMLElement, video: ParsedVideo, live: { online: boolean }, state: { current: PlayerState; ready: boolean; queuedPlay: boolean }): PlayerAdapter {
+function createAdapter(player: TwitchPlayer, wrapper: HTMLElement, video: ParsedVideo, state: { current: PlayerState; ready: boolean; queuedPlay: boolean }): PlayerAdapter {
   const isVod = typeof video.embed.videoId === "string";
   return {
     // Twitch reports a playhead only for VODs; for live channels the watch page falls back
@@ -30,13 +30,12 @@ function createAdapter(player: TwitchPlayer, wrapper: HTMLElement, video: Parsed
       else state.queuedPlay = true;
     },
     getState: () => state.current,
-    isLive: () => !isVod && (live.online || state.current === "playing" || video.maybeLive),
     getTitle: () => {
       if (!state.ready) return null;
       try {
         const name = player.getChannel()?.trim();
         if (!name) return null;
-        return isVod ? `${name} · Twitch video` : name;
+        return isVod ? `${name} on Twitch` : name;
       } catch {
         return null;
       }
@@ -85,7 +84,6 @@ export const twitchProvider: VideoProvider = {
     const iframe = wrapper.querySelector("iframe");
     if (iframe) iframe.title = "Twitch video player";
 
-    const live = { online: false };
     const state = { current: "unstarted" as PlayerState, ready: false, queuedPlay: false };
     let everPlayed = false;
     const set = (next: PlayerState) => {
@@ -106,11 +104,7 @@ export const twitchProvider: VideoProvider = {
     });
     player.addEventListener(Player.PAUSE, () => set("paused"));
     player.addEventListener(Player.ENDED, () => set("ended"));
-    player.addEventListener(Player.ONLINE, () => {
-      live.online = true;
-    });
     player.addEventListener(Player.OFFLINE, () => {
-      live.online = false;
       if (typeof video.embed.channel !== "string") return;
       if (everPlayed) set("ended");
       else
@@ -122,6 +116,6 @@ export const twitchProvider: VideoProvider = {
     });
     player.addEventListener(Player.PLAYBACK_BLOCKED, () => set("paused"));
 
-    return createAdapter(player, wrapper, video, live, state);
+    return createAdapter(player, wrapper, video, state);
   },
 };

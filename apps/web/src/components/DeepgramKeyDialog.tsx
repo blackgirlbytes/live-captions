@@ -56,14 +56,9 @@ export function DeepgramKeyDialog({ onSaved, onClose }: DeepgramKeyDialogProps) 
         className="sheet-in max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-ink-900 p-6 shadow-2xl ring-1 ring-ink-700 sm:rounded-3xl sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent ring-1 ring-accent/25">
-              <KeyIcon />
-            </span>
-            <h2 id={titleId} className="font-display text-xl font-semibold tracking-tight text-ink-100 sm:text-2xl">
-              {t.title}
-            </h2>
-          </div>
+          <h2 id={titleId} className="font-display text-xl font-semibold tracking-tight text-ink-100 sm:text-2xl">
+            {t.title}
+          </h2>
           <button type="button" onClick={onClose} className="-mt-1 -mr-2 rounded-lg p-2 text-ink-400 hover:bg-ink-800 hover:text-ink-100" aria-label={t.close}>
             <CloseIcon size={18} />
           </button>
@@ -97,11 +92,8 @@ export function DeepgramKeyDialog({ onSaved, onClose }: DeepgramKeyDialogProps) 
           <DeepgramKeyForm onSaved={onSaved} autoFocus />
         </div>
 
-        <p className="mt-6 flex gap-2.5 border-t border-ink-800 pt-4 text-xs leading-relaxed text-ink-400">
-          <LockIcon />
-          <span>
-            <span className="font-medium text-ink-200">{t.privacyStrong}</span> {t.privacyRest}
-          </span>
+        <p className="mt-6 border-t border-ink-800 pt-4 text-xs leading-relaxed text-ink-400">
+          <span className="font-medium text-ink-200">{t.privacyStrong}</span> {t.privacyRest}
         </p>
       </div>
     </div>
@@ -114,23 +106,5 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
       <span className="font-display text-base leading-snug font-semibold text-accent tabular-nums">{n}</span>
       <span>{children}</span>
     </li>
-  );
-}
-
-export function KeyIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="8" cy="15" r="4" />
-      <path d="M10.8 12.2 20 3M16.5 6.5l2.5 2.5M14 9l2 2" />
-    </svg>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg className="mt-px shrink-0 text-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
-      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
-    </svg>
   );
 }

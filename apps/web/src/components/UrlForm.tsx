@@ -9,10 +9,12 @@ export interface UrlFormProps {
   initialValue?: string;
   size?: "hero" | "compact";
   autoFocus?: boolean;
+  /** Gray button, for pages where something else is the main action. */
+  quiet?: boolean;
 }
 
 /** Paste a link → /watch. Validates locally so mistakes are explained before navigating. */
-export function UrlForm({ initialValue = "", size = "hero", autoFocus = false }: UrlFormProps) {
+export function UrlForm({ initialValue = "", size = "hero", autoFocus = false, quiet = false }: UrlFormProps) {
   const router = useRouter();
   const t = useT("home").form;
   const [value, setValue] = useState(initialValue);
@@ -82,14 +84,15 @@ export function UrlForm({ initialValue = "", size = "hero", autoFocus = false }:
           placeholder={hero ? t.placeholder : t.placeholderCompact}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`min-w-0 flex-1 bg-transparent text-ink-100 placeholder:text-ink-500 focus:outline-none ${
+          className={`min-w-0 flex-1 bg-transparent text-ink-100 placeholder:text-ink-400 focus:outline-none ${
             hero ? "h-12 pl-2 text-base @md:pl-0" : "h-9 text-sm"
           }`}
         />
         <button
           type="submit"
-          className={`shrink-0 rounded-xl bg-accent font-semibold text-accent-ink transition-colors hover:bg-accent-strong focus-visible:outline-offset-2 ${
-            hero ? "h-12 w-full px-4 text-base @md:w-auto @xl:px-6" : "h-9 px-3.5 text-sm"
+          className={`shrink-0 rounded-xl font-semibold transition-colors focus-visible:outline-offset-2 ${
+            quiet ? "bg-ink-700 text-ink-100 hover:bg-ink-600" : "bg-accent text-accent-ink hover:bg-accent-strong"
+          } ${hero ? "h-12 w-full px-4 text-base @md:w-auto @xl:px-6" : "h-9 px-3.5 text-sm"
           }`}
         >
           {hero ? (

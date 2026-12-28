@@ -13,7 +13,7 @@ export const home: typeof en = {
     play: "Einführungsvideo zu Heard abspielen",
   },
   examples: {
-    msRachel: "Live-Lernen für Kleinkinder",
+    natGeoKids: "Tiergeschichten live",
     skyNews: "Live-Nachrichten rund um die Uhr",
   },
   form: {

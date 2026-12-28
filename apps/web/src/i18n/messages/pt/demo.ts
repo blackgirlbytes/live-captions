@@ -2,8 +2,6 @@ import type { demo as en } from "../en/demo";
 
 export const demo: typeof en = {
   group: "Experimente o Heard: um player de demonstração com legendas ao vivo, a janela da extensão do Chrome e a transcrição",
-  listening: "Ouvindo",
-  notListening: "Sem ouvir",
   startCaptions: "Legendar",
   stopCaptions: "Parar",
   popup: {
@@ -36,8 +34,6 @@ export const demo: typeof en = {
   video: {
     play: "Reproduzir vídeo",
     pause: "Pausar vídeo",
-    liveCaptions: "Legendas ao vivo",
-    captionsOff: "Legendas desligadas",
     seek: "Posição",
     seekValue: (now: string, total: string) => `${now} de ${total}`,
   },

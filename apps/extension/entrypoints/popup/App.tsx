@@ -81,7 +81,7 @@ export default function App() {
         <StatusBadge status={capturing || here ? status : "idle"} labels={ui.status} />
       </header>
 
-      <section className="rounded-2xl bg-ink-850 p-4 ring-1 ring-ink-700">
+      <section className="rounded-2xl bg-ink-850 p-4">
         <div className="flex items-center gap-3">
           <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${onHere ? "bg-accent text-accent-ink" : "bg-ink-800 text-ink-300"}`}>
             <CaptionsIcon size={20} />
@@ -112,7 +112,7 @@ export default function App() {
           {statusLine}
         </p>
         {error && (
-          <div role="alert" className="mt-2 rounded-lg bg-live/10 px-3 py-2 text-xs leading-relaxed text-live ring-1 ring-live/25">
+          <div role="alert" className="mt-2 rounded-lg bg-live/10 px-3 py-2 text-xs leading-relaxed text-live">
             <p>{error}</p>
             {keyAction && (
               <button type="button" onClick={() => openPanel("settings")} className="mt-1.5 font-semibold underline hover:no-underline">

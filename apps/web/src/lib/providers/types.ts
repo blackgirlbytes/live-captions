@@ -14,7 +14,7 @@ export interface ParsedVideo {
   embed: Record<string, string | number | undefined>;
   /** Start offset in seconds, if the link had one. */
   startSeconds?: number;
-  /** Best guess before the player loads; the adapter reports the truth. */
+  /** Best guess from the link alone. */
   maybeLive: boolean;
 }
 
@@ -69,7 +69,6 @@ export interface PlayerAdapter {
   seekTo(seconds: number): void;
   play(): void;
   getState(): PlayerState;
-  isLive(): boolean;
   getTitle(): string | null;
   getPlaybackRate(): number;
   destroy(): void;

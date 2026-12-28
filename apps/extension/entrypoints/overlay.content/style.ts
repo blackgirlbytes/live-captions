@@ -40,19 +40,16 @@ export const OVERLAY_CSS = /* css */ `
   border-radius: 50%;
   background: #f5b83d;
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
-  animation: heard-pulse 1.6s ease-in-out infinite;
 }
 .live.on .dot { background: #ff4d5e; }
+/* Working normally: the captions show that, so the status waits for a hover. */
+.live.on { opacity: 0; transition: opacity 140ms ease; }
+.box:hover .live.on, .box.active .live.on { opacity: 1; }
 .label {
-  font: 600 10px/1 Inter, "Segoe UI", system-ui, sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 11px/1 Inter, "Segoe UI", system-ui, sans-serif;
   color: #efeff5;
   text-shadow: 0 1px 2px #000;
-  opacity: 0;
-  transition: opacity 140ms ease;
 }
-.box:hover .label, .box.active .label { opacity: 1; }
 
 .bar {
   position: absolute;
@@ -107,12 +104,4 @@ export const OVERLAY_CSS = /* css */ `
   border-radius: 0 0 10px 0;
 }
 .box:hover .resize, .box.active .resize { opacity: 1; }
-
-@keyframes heard-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dot { animation: none; }
-}
 `;

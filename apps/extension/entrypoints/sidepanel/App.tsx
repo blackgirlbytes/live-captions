@@ -85,6 +85,7 @@ export default function App() {
 
   const t = snap.transcript;
   const here = tab?.id !== undefined && snap.tabId === tab.id;
+  const shownTitle = capturing ? snap.tabTitle : tab?.title;
   const restricted = restrictedReason(tab?.url);
   const sessionError = t.status === "error" ? t.error : null;
   const error = cmd.error ? describeError(m, cmd.error) : sessionError;
@@ -131,21 +132,10 @@ export default function App() {
       <section className="space-y-2 border-b border-ink-800 px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            {capturing ? (
-              <>
-                <p className="text-[11px] font-medium tracking-wide text-ink-500 uppercase">{here ? m.panel.capturingHere : m.panel.capturingOther}</p>
-                <p className="truncate text-sm text-ink-100" title={snap.tabTitle ?? undefined}>
-                  {snap.tabTitle || m.common.untitledTab}
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-[11px] font-medium tracking-wide text-ink-500 uppercase">{m.panel.currentTab}</p>
-                <p className="truncate text-sm text-ink-100" title={tab?.title}>
-                  {tab?.title || m.common.thisTab}
-                </p>
-              </>
-            )}
+            {capturing && !here && <p className="text-xs text-ink-400">{m.panel.capturingOther}</p>}
+            <p className="truncate text-sm text-ink-100" title={shownTitle ?? undefined}>
+              {shownTitle || (capturing ? m.common.untitledTab : m.common.thisTab)}
+            </p>
           </div>
           {capturing ? (
             <button
@@ -323,12 +313,7 @@ function DubReadinessNote({
     case "checking":
       return null;
     case "ready":
-      return (
-        <span className="text-ok">
-          <span aria-hidden="true">✓ </span>
-          {L.pairReady(pair)}
-        </span>
-      );
+      return <span className="text-ok">{L.pairReady(pair)}</span>;
     case "download":
       return (
         <>
@@ -392,10 +377,9 @@ function InterfaceLanguageSection({
   if (setting === null) return null;
   return (
     <section>
-      <h2 id="ui-language-heading" className="mb-1.5 text-base font-semibold text-ink-100">
+      <h2 id="ui-language-heading" className="mb-4 text-base font-semibold text-ink-100">
         {t.interface.title}
       </h2>
-      <p className="mb-4 text-sm leading-relaxed text-ink-300">{t.interface.note}</p>
       <Select
         aria-labelledby="ui-language-heading"
         value={setting}
@@ -607,6 +591,8 @@ function ServerUrlSection({ usingUserKey, t }: { usingUserKey: boolean; t: Exten
     setMessage({ ok: true, text: t.server.resetDone });
   };
 
+  const customUrl = current !== null && current !== DEFAULT_HEARD_URL;
+
   return (
     <section>
       <h2 className="mb-1.5 text-base font-semibold text-ink-100">{t.server.title}</h2>
@@ -633,9 +619,11 @@ function ServerUrlSection({ usingUserKey, t }: { usingUserKey: boolean; t: Exten
           {t.server.save}
         </button>
       </form>
-      <div className="mt-2.5 flex items-center justify-between gap-2 text-sm">
-        <span className={message ? (message.ok ? "text-ok" : "text-live") : "text-ink-400"}>{message?.text ?? t.server.defaultIs(DEFAULT_HEARD_URL)}</span>
-        {current !== DEFAULT_HEARD_URL && (
+      <div className="mt-2.5 flex min-h-5 items-center justify-between gap-2 text-sm">
+        <span className={message ? (message.ok ? "text-ok" : "text-live") : "text-ink-400"}>
+          {message?.text ?? (customUrl && t.server.defaultIs(DEFAULT_HEARD_URL))}
+        </span>
+        {customUrl && (
           <button type="button" onClick={() => void reset()} className="shrink-0 text-ink-300 hover:text-ink-100 hover:underline">
             {t.server.reset}
           </button>

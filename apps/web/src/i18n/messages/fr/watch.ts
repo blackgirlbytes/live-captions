@@ -13,7 +13,6 @@ export const watch: typeof en = {
     start: "Lancer les sous-titres",
     stop: "Arrêter",
     waiting: "En attente de Chrome…",
-    livestream: "En direct",
     showCaptions: "Afficher les sous-titres",
     showCaptionsTitle: "Afficher les sous-titres (c)",
     panel: "Panneau de transcription",
@@ -25,7 +24,6 @@ export const watch: typeof en = {
     exitFullscreenTitle: "Quitter le plein écran (f)",
   },
   hints: {
-    idle: "Les sous-titres s’affichent ici. Cliquez sur Lancer les sous-titres.",
     unsupported: "Les sous-titres nécessitent Chrome ou Edge sur ordinateur.",
     connecting: "Connexion…",
     paused: "En pause. Les sous-titres reprennent avec la vidéo.",
@@ -42,12 +40,11 @@ export const watch: typeof en = {
   },
   transcript: {
     title: "Transcription",
-    lineCount: (n) => `${n} ligne${n === 1 ? "" : "s"}`,
     privacy: "Les transcriptions restent dans cet onglet et ne sont enregistrées nulle part. Téléchargez-en une pour la garder.",
     emptyLive: "À l’écoute… la transcription se remplit au fil des paroles.",
     emptyConnecting: "Connexion à Deepgram…",
     emptyPaused: "Lancez la vidéo pour démarrer la transcription.",
-    emptyIdle: "Cliquez sur Lancer les sous-titres et partagez cet onglet. Chaque ligne arrive ici ; cliquez sur un horodatage pour y revenir.",
+    emptyIdle: "Votre transcription s’affichera ici. Vous pourrez y faire des recherches et la télécharger.",
     emptyUnsupported: "Ouvrez Heard dans Chrome ou Edge sur ordinateur pour transcrire des vidéos.",
   },
   playerError: {
@@ -63,11 +60,10 @@ export const watch: typeof en = {
     close: "Fermer les réglages",
   },
   guide: {
-    title: "Laissez Heard écouter cet onglet",
+    title: "Partagez l’audio de cet onglet",
     subtitle: "Chrome va demander quoi partager. Voici quoi choisir.",
     close: "Fermer",
     steps: [
-      { title: "Cliquez sur Lancer les sous-titres", body: "Heard demande à Chrome d’écouter cet onglet, et rien d’autre." },
       { title: "Choisissez « Cet onglet »", body: "Le sélecteur de partage de Chrome s’ouvre. Choisissez l’onglet où vous regardez." },
       { title: "Laissez « Partager aussi l’audio » activé", body: "Cette option envoie le son de la vidéo à Heard. Cliquez ensuite sur Partager." },
     ],

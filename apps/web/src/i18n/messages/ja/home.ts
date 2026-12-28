@@ -13,7 +13,7 @@ export const home: typeof en = {
     play: "Heard の紹介動画を再生",
   },
   examples: {
-    msRachel: "幼児向け学習ライブ",
+    natGeoKids: "動物の物語ライブ",
     skyNews: "24時間ライブニュース",
   },
   form: {

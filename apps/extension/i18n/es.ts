@@ -8,7 +8,7 @@ export const es: ExtensionMessages = {
   common: {
     thisTab: "Esta pestaña",
     untitledTab: "Pestaña sin título",
-    privacy: "Después de pulsar Iniciar, el audio de la pestaña se envía a Deepgram para crear subtítulos. Las transcripciones no se guardan.",
+    privacy: "Con los subtítulos activados, el audio de la pestaña se envía a Deepgram. Las transcripciones no se guardan.",
     addKeyTitle: "Agrega una clave de API de Deepgram para empezar.",
     addKeyLink: "Agrega tu clave →",
     checkKey: "Revisa tu clave",
@@ -32,9 +32,7 @@ export const es: ExtensionMessages = {
     openWeb: "Abrir Heard web",
   },
   panel: {
-    capturingHere: "Capturando esta pestaña",
     capturingOther: "Capturando otra pestaña",
-    currentTab: "Pestaña actual",
     stop: "Detener",
     start: "Iniciar",
     starting: "Iniciando…",
@@ -52,7 +50,6 @@ export const es: ExtensionMessages = {
   interface: {
     title: "Idioma de la interfaz",
     auto: (name) => `Igual que Chrome (${name})`,
-    note: "Cambia los botones y mensajes de la extensión. Los idiomas de los subtítulos están en Estilo de subtítulos.",
   },
   style: {
     title: "Estilo de subtítulos",
@@ -88,7 +85,7 @@ export const es: ExtensionMessages = {
   server: {
     title: "URL del servidor",
     unused: "No se usa mientras tengas guardada tu propia clave de Deepgram.",
-    about: "Sin una clave propia, un servidor de Heard emite tokens de Deepgram de corta duración; su clave de API se queda en el servidor.",
+    about: "Se usa si no tienes guardada tu propia clave de Deepgram.",
     label: "URL del servidor",
     save: "Guardar",
     invalid: "Ingresa una URL HTTPS o http://localhost:3100 para uso local.",

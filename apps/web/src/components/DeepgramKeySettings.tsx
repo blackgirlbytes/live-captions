@@ -37,7 +37,7 @@ export function DeepgramKeySettings({ userKey, serverKey, initiallyEditing = fal
 
   return (
     <section aria-labelledby="deepgram-key-heading" className="space-y-3 text-sm">
-      <h3 id="deepgram-key-heading" className="text-xs font-medium tracking-wide text-ink-400 uppercase">
+      <h3 id="deepgram-key-heading" className="font-medium text-ink-100">
         {t.heading}
       </h3>
 

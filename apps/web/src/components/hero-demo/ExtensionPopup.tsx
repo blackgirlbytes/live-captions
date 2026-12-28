@@ -16,11 +16,8 @@ export function ExtensionPopup() {
         <span
           role="status"
           aria-label={captionsOn ? t.popup.statusLive : t.popup.statusOff}
-          className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] whitespace-nowrap font-semibold ${
-            captionsOn ? "bg-live/15 text-live" : "bg-ink-800 text-ink-300"
-          }`}
+          className={captionsOn ? "inline-flex items-center rounded-full bg-live/12 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-live" : "sr-only"}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${captionsOn ? "animate-pulse-dot bg-live" : "bg-ink-500"}`} aria-hidden="true" />
           {captionsOn ? t.popup.live : t.popup.off}
         </span>
       </div>

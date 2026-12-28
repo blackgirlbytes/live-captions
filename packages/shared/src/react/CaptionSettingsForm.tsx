@@ -48,7 +48,7 @@ export function CaptionSettingsForm({ settings, onChange, showPosition = false, 
       <LanguageSettings settings={settings} onChange={onChange} captionOverride={captionOverride} onCaptionLanguagePick={onCaptionLanguagePick} labels={L.language} />
 
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-ink-300 uppercase">{L.textSize}</legend>
+        <legend className="mb-2 font-medium text-ink-100">{L.textSize}</legend>
         <div className="flex gap-1 rounded-lg bg-ink-850 p-1 ring-1 ring-ink-700">
           {CAPTION_FONT_SIZES.map((size, i) => (
             <button key={size} type="button" className={seg(settings.fontSize === size)} onClick={() => set("fontSize", size)} aria-pressed={settings.fontSize === size}>
@@ -59,7 +59,7 @@ export function CaptionSettingsForm({ settings, onChange, showPosition = false, 
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-ink-300 uppercase">{L.background}</legend>
+        <legend className="mb-2 font-medium text-ink-100">{L.background}</legend>
         <div className="flex gap-1 rounded-lg bg-ink-850 p-1 ring-1 ring-ink-700">
           {BACKGROUNDS.map((b) => {
             const on = Math.abs(settings.backgroundOpacity - b.opacity) < 0.05;
@@ -92,7 +92,7 @@ export function CaptionSettingsForm({ settings, onChange, showPosition = false, 
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-ink-300 uppercase">{L.text}</legend>
+        <legend className="mb-2 font-medium text-ink-100">{L.text}</legend>
         <div className="flex items-center gap-2">
           {TEXT_COLORS.map((c) => (
             <button
@@ -116,7 +116,7 @@ export function CaptionSettingsForm({ settings, onChange, showPosition = false, 
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-ink-300 uppercase">{L.lines}</legend>
+        <legend className="mb-2 font-medium text-ink-100">{L.lines}</legend>
         <div className="flex gap-1 rounded-lg bg-ink-850 p-1 ring-1 ring-ink-700">
           {[1, 2, 3].map((n) => (
             <button key={n} type="button" className={seg(settings.maxLines === n)} onClick={() => set("maxLines", n)} aria-pressed={settings.maxLines === n}>
@@ -128,7 +128,7 @@ export function CaptionSettingsForm({ settings, onChange, showPosition = false, 
 
       {showPosition && (
         <fieldset>
-          <legend className="mb-2 text-xs font-semibold tracking-wide text-ink-300 uppercase">{L.placement}</legend>
+          <legend className="mb-2 font-medium text-ink-100">{L.placement}</legend>
           <div className="flex gap-1 rounded-lg bg-ink-850 p-1 ring-1 ring-ink-700">
             <button type="button" className={seg(settings.position === "overlay")} onClick={() => set("position", "overlay")} aria-pressed={settings.position === "overlay"}>
               {L.overVideo}

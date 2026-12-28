@@ -37,11 +37,10 @@ export function describeYouTubeError(code: number): PlayerError {
 
 /** Minimal surface of YT.Player we rely on (some methods are undocumented-but-stable). */
 type YTPlayer = YT.Player;
-type VideoDataWithLive = YT.VideoData & { isLive?: boolean };
 
-function videoData(player: YTPlayer): VideoDataWithLive | undefined {
+function videoData(player: YTPlayer): YT.VideoData | undefined {
   try {
-    return typeof player.getVideoData === "function" ? (player.getVideoData() as VideoDataWithLive) : undefined;
+    return typeof player.getVideoData === "function" ? player.getVideoData() : undefined;
   } catch {
     return undefined;
   }
@@ -61,12 +60,6 @@ function createAdapter(player: YTPlayer, wrapper: HTMLElement, video: ParsedVide
       else queued.play = true;
     },
     getState: () => (ready() ? (STATES[player.getPlayerState()] ?? "unstarted") : "unstarted"),
-    isLive: () => {
-      const data = ready() ? videoData(player) : undefined;
-      if (data?.isLive) return true;
-      // Livestreams report no fixed duration until (and sometimes after) they start.
-      return video.maybeLive || (ready() && player.getPlayerState() === 1 && player.getDuration() === 0);
-    },
     getTitle: () => {
       const title = ready() ? videoData(player)?.title : undefined;
       return title?.trim() || null;

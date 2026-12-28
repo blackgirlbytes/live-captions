@@ -13,7 +13,6 @@ export const watch: typeof en = {
     start: "Iniciar subtítulos",
     stop: "Detener subtítulos",
     waiting: "Esperando a Chrome…",
-    livestream: "En vivo",
     showCaptions: "Mostrar subtítulos",
     showCaptionsTitle: "Mostrar subtítulos (c)",
     panel: "Panel de transcripción",
@@ -25,7 +24,6 @@ export const watch: typeof en = {
     exitFullscreenTitle: "Salir de pantalla completa (f)",
   },
   hints: {
-    idle: "Los subtítulos aparecen aquí. Presiona Iniciar subtítulos.",
     unsupported: "Los subtítulos requieren Chrome o Edge en una computadora.",
     connecting: "Conectando…",
     paused: "En pausa. Los subtítulos siguen cuando se reproduce el video.",
@@ -42,12 +40,11 @@ export const watch: typeof en = {
   },
   transcript: {
     title: "Transcripción",
-    lineCount: (n) => `${n} línea${n === 1 ? "" : "s"}`,
     privacy: "Las transcripciones se quedan en esta pestaña y no se guardan en ningún lado. Descárgala para conservarla.",
     emptyLive: "Escuchando… la transcripción se llena mientras hablan.",
     emptyConnecting: "Conectando con Deepgram…",
     emptyPaused: "Reproduce el video para iniciar la transcripción.",
-    emptyIdle: "Presiona Iniciar subtítulos y comparte esta pestaña. Cada línea llega aquí; haz clic en una marca de tiempo para volver.",
+    emptyIdle: "Tu transcripción aparecerá aquí. Podrás buscar en ella y descargarla.",
     emptyUnsupported: "Abre Heard en Chrome o Edge en una computadora para transcribir videos.",
   },
   playerError: {
@@ -63,11 +60,10 @@ export const watch: typeof en = {
     close: "Cerrar ajustes",
   },
   guide: {
-    title: "Deja que Heard escuche esta pestaña",
+    title: "Comparte el audio de esta pestaña",
     subtitle: "Chrome te preguntará qué compartir. Esto es lo que debes elegir.",
     close: "Cerrar",
     steps: [
-      { title: "Haz clic en Iniciar subtítulos", body: "Heard le pide a Chrome escuchar solo esta pestaña." },
       { title: "Elige “Esta pestaña”", body: "Se abre el selector para compartir de Chrome. Elige la pestaña donde estás mirando." },
       { title: "Deja activado “Compartir también el audio”", body: "Ese interruptor envía el sonido del video a Heard. Luego presiona Compartir." },
     ],

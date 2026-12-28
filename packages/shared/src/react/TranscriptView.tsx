@@ -139,10 +139,7 @@ export function TranscriptView({
             })}
             {draft && (
               <li className="col-span-2 grid grid-cols-subgrid px-2 py-1.5">
-                <span className="mt-1.5 flex items-start">
-                  <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-live" aria-hidden="true" />
-                </span>
-                <p dir="auto" className="text-[0.95rem] leading-relaxed text-ink-400 italic">{draft}</p>
+                <p dir="auto" className="col-start-2 text-[0.95rem] leading-relaxed text-ink-400 italic">{draft}</p>
               </li>
             )}
           </ol>

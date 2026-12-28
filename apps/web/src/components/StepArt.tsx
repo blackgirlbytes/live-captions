@@ -2,7 +2,7 @@
 
 import { useT } from "@/i18n/I18nProvider";
 
-/** Small illustrations of the three capture steps, reused on the home page and in the start guide. */
+/** Small illustrations of the capture steps, reused on the home page and in the start guide. */
 
 const frame = "relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-ink-900 ring-1 ring-ink-700";
 
@@ -12,7 +12,7 @@ export function StepArtStart() {
     <div className={frame} aria-hidden="true">
       <div className="absolute inset-x-4 top-4 h-[46%] rounded-md bg-ink-800" />
       <div className="absolute inset-x-4 bottom-4 flex items-center gap-2">
-        <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-accent whitespace-nowrap px-2.5 text-[11px] font-semibold text-accent-ink shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_25%,transparent)]">
+        <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-accent whitespace-nowrap px-2.5 text-[11px] font-semibold text-accent-ink">
           <svg width="10" height="10" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor" /></svg>
           {t.startCaptions}
         </span>
@@ -59,8 +59,5 @@ export function StepArtAudio() {
   );
 }
 
-export const CAPTURE_STEPS = [
-  { title: "Click Start captions", body: "Heard asks Chrome to listen to this tab and nothing else.", Art: StepArtStart },
-  { title: "Choose “This tab”", body: "Chrome’s sharing picker opens. Pick the tab you’re watching in.", Art: StepArtPicker },
-  { title: "Keep “Also share tab audio” on", body: "That switch sends the video’s sound to Heard. Then press Share.", Art: StepArtAudio },
-] as const;
+/** Pictures for the start guide's steps, in the order of `watch.guide.steps`. */
+export const GUIDE_STEP_ART = [StepArtPicker, StepArtAudio];

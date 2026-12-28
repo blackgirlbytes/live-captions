@@ -12,7 +12,6 @@ export const watch = {
     start: "Start captions",
     stop: "Stop captions",
     waiting: "Waiting for Chrome…",
-    livestream: "Livestream",
     showCaptions: "Show captions",
     showCaptionsTitle: "Show captions (c)",
     panel: "Transcript panel",
@@ -24,7 +23,6 @@ export const watch = {
     exitFullscreenTitle: "Exit full screen (f)",
   },
   hints: {
-    idle: "Captions appear here. Press Start captions.",
     unsupported: "Captions need Chrome or Edge on a computer.",
     connecting: "Connecting…",
     paused: "Paused. Captions continue when the video plays.",
@@ -41,12 +39,11 @@ export const watch = {
   },
   transcript: {
     title: "Transcript",
-    lineCount: (n: number) => `${n} line${n === 1 ? "" : "s"}`,
     privacy: "Transcripts stay in this tab and aren’t saved anywhere. Download to keep one.",
     emptyLive: "Listening… the transcript fills in as people speak.",
     emptyConnecting: "Connecting to Deepgram…",
     emptyPaused: "Press play on the video to start the transcript.",
-    emptyIdle: "Press Start captions and share this tab. Every line lands here — click a timestamp to jump back.",
+    emptyIdle: "Your transcript will appear here. You can search and download it.",
     emptyUnsupported: "Open Heard in Chrome or Edge on a computer to transcribe videos.",
   },
   playerError: {
@@ -62,11 +59,10 @@ export const watch = {
     close: "Close settings",
   },
   guide: {
-    title: "Let Heard hear this tab",
+    title: "Share this tab’s audio",
     subtitle: "Chrome will ask what to share. Here’s what to pick.",
     close: "Close",
     steps: [
-      { title: "Click Start captions", body: "Heard asks Chrome to listen to this tab and nothing else." },
       { title: "Choose “This tab”", body: "Chrome’s sharing picker opens. Pick the tab you’re watching in." },
       { title: "Keep “Also share tab audio” on", body: "That switch sends the video’s sound to Heard. Then press Share." },
     ] as Array<{ title: string; body: string }>,

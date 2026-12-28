@@ -244,7 +244,8 @@ export function Overlay({ store, onDismiss }: { store: OverlayStore; onDismiss: 
     >
       <div className={`live ${status === "live" ? "on" : ""}`} title={`Heard: ${label || status}`}>
         <span className="dot" aria-hidden="true" />
-        <span className="label">Heard · {label}</span>
+        <span className="label">Heard</span>
+        <span className="label">{label}</span>
       </div>
 
       <div className="bar">

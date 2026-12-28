@@ -1,8 +1,6 @@
 /** English words for the "demo" area. Other languages copy this exact shape. */
 export const demo = {
   group: "Try Heard: a demo player with live captions, the Chrome extension popup and the transcript",
-  listening: "Listening",
-  notListening: "Not listening",
   startCaptions: "Start captions",
   stopCaptions: "Stop captions",
   popup: {
@@ -35,8 +33,6 @@ export const demo = {
   video: {
     play: "Play video",
     pause: "Pause video",
-    liveCaptions: "Live captions",
-    captionsOff: "Captions off",
     seek: "Seek",
     seekValue: (now: string, total: string) => `${now} of ${total}`,
   },

@@ -9,7 +9,7 @@ export const fr: ExtensionMessages = {
   common: {
     thisTab: "Cet onglet",
     untitledTab: "Onglet sans titre",
-    privacy: "Après avoir appuyé sur Lancer, l’audio de l’onglet est envoyé à Deepgram pour créer des sous-titres. Les transcriptions ne sont pas enregistrées.",
+    privacy: "Quand les sous-titres sont activés, l’audio de l’onglet est envoyé à Deepgram. Les transcriptions ne sont pas enregistrées.",
     addKeyTitle: "Ajoutez une clé API Deepgram pour commencer.",
     addKeyLink: "Ajouter votre clé →",
     checkKey: "Vérifier votre clé",
@@ -33,9 +33,7 @@ export const fr: ExtensionMessages = {
     openWeb: "Ouvrir Heard sur le web",
   },
   panel: {
-    capturingHere: "Capture de cet onglet",
     capturingOther: "Capture d’un autre onglet",
-    currentTab: "Onglet actuel",
     stop: "Arrêter",
     start: "Lancer",
     starting: "Démarrage…",
@@ -53,7 +51,6 @@ export const fr: ExtensionMessages = {
   interface: {
     title: "Langue de l’interface",
     auto: (name) => `Comme Chrome (${name})`,
-    note: "Change les boutons et les messages de l’extension. Les langues des sous-titres se trouvent sous Style des sous-titres.",
   },
   style: {
     title: "Style des sous-titres",
@@ -89,7 +86,7 @@ export const fr: ExtensionMessages = {
   server: {
     title: "URL du serveur",
     unused: "Inutilisée tant que votre propre clé Deepgram est enregistrée.",
-    about: "Sans clé personnelle, un serveur Heard émet des jetons Deepgram de courte durée ; sa clé API reste sur le serveur.",
+    about: "Utilisée si vous n’avez pas enregistré votre propre clé Deepgram.",
     label: "URL du serveur",
     save: "Enregistrer",
     invalid: "Saisissez une URL HTTPS, ou http://localhost:3100 pour un usage local.",
