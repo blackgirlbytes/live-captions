@@ -3,7 +3,7 @@
   "checkpoint_id": "01MAX3W4406SPJWMRQF8H81PJ2",
   "strategy": "manual-commit",
   "branch": "feature/silence-swear-words",
-  "checkpoints_count": 25,
+  "checkpoints_count": 33,
   "files_touched": [
     "apps/extension/README.md",
     "apps/extension/components/hooks.ts",
@@ -57,14 +57,21 @@
       "compact_transcript": "/3/transcript.jsonl",
       "content_hash": "/3/content_hash.txt",
       "prompt": "/3/prompt.txt"
+    },
+    {
+      "metadata": "/4/metadata.json",
+      "transcript": "/4/full.jsonl",
+      "compact_transcript": "/4/transcript.jsonl",
+      "content_hash": "/4/content_hash.txt",
+      "prompt": "/4/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 358,
-    "cache_creation_tokens": 1197506,
-    "cache_read_tokens": 28222952,
-    "output_tokens": 220044,
-    "api_call_count": 171,
+    "input_tokens": 402,
+    "cache_creation_tokens": 1237887,
+    "cache_read_tokens": 31816486,
+    "output_tokens": 230837,
+    "api_call_count": 193,
     "subagent_tokens": {
       "input_tokens": 4,
       "cache_creation_tokens": 19505,
@@ -74,15 +81,15 @@
     }
   },
   "redaction": {
-    "replacements": 167,
+    "replacements": 215,
     "layers": {
       "betterleaks": 0,
       "connection_string": 0,
       "credential_key": 0,
-      "credential_value": 36,
+      "credential_value": 39,
       "credentialed_uri": 0,
-      "entropy": 96,
-      "key_context": 35,
+      "entropy": 127,
+      "key_context": 49,
       "provider_token": 0,
       "shell_stdin": 0
     }
