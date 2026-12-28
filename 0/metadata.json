@@ -1,0 +1,84 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAZ0EBVK2G4NP28SWHYMAYM1",
+  "session_id": "981f6a8e-0ef1-46d8-a6d9-bbcd9b5f5ab0",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T19:01:13.500751Z",
+  "branch": "feature/silence-swear-words",
+  "checkpoints_count": 3,
+  "save_step_count": 4,
+  "files_touched": [
+    "docs/chrome-web-store-listing.md",
+    "docs/publish-chrome-extension.md",
+    "docs/store-assets/heard-extension-session-1280x800.png"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-6",
+  "turn_id": "c9c7c5c012d5",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 14,
+    "cache_creation_tokens": 14534,
+    "cache_read_tokens": 1540309,
+    "output_tokens": 4918,
+    "api_call_count": 7
+  },
+  "session_token_usage": {
+    "input_tokens": 180,
+    "cache_creation_tokens": 694884,
+    "cache_read_tokens": 17524915,
+    "output_tokens": 135806,
+    "api_call_count": 88
+  },
+  "redaction": {
+    "replacements": 51,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 33,
+      "key_context": 18,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01DYLsojMUpneQ22F24HtxHA",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "frontend-design"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "56d35dcac6b1",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 417,
+        "end": 418,
+        "entry_ids": [
+          "16151570-41bc-4ae7-9f8c-b33a810b06e7"
+        ],
+        "tool_use_id": "toolu_01DYLsojMUpneQ22F24HtxHA"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01DYLsojMUpneQ22F24HtxHA"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: frontend-design",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 18
+  }
+}
