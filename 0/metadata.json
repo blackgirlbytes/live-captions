@@ -1,0 +1,150 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAYH269ADZBABCA09MCM6VPM",
+  "session_id": "25b918ad-70fe-4dd0-bded-f3d3c398a216",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T14:32:24.348346Z",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "save_step_count": 1,
+  "files_touched": [
+    ".gitignore",
+    "apps/extension/entrypoints/overlay.content/style.ts",
+    "apps/web/src/app/globals.css",
+    "apps/web/src/app/watch/WatchExperience.tsx",
+    "apps/web/src/components/DeepgramKeyDialog.tsx",
+    "apps/web/src/components/DeepgramKeySettings.tsx",
+    "apps/web/src/components/HeroPanel.tsx",
+    "apps/web/src/components/StartGuide.tsx",
+    "apps/web/src/components/StepArt.tsx",
+    "apps/web/src/components/hero-demo/ExtensionPopup.tsx",
+    "apps/web/src/components/hero-demo/HeroDemo.tsx",
+    "apps/web/src/components/hero-demo/VideoFrame.tsx",
+    "apps/web/src/i18n/messages/de/demo.ts",
+    "apps/web/src/i18n/messages/de/home.ts",
+    "apps/web/src/i18n/messages/de/watch.ts",
+    "apps/web/src/i18n/messages/en/demo.ts",
+    "apps/web/src/i18n/messages/en/home.ts",
+    "apps/web/src/i18n/messages/en/watch.ts",
+    "apps/web/src/i18n/messages/es/demo.ts",
+    "apps/web/src/i18n/messages/es/home.ts",
+    "apps/web/src/i18n/messages/es/watch.ts",
+    "apps/web/src/i18n/messages/fr/demo.ts",
+    "apps/web/src/i18n/messages/fr/home.ts",
+    "apps/web/src/i18n/messages/fr/watch.ts",
+    "apps/web/src/i18n/messages/ja/demo.ts",
+    "apps/web/src/i18n/messages/ja/home.ts",
+    "apps/web/src/i18n/messages/ja/watch.ts",
+    "apps/web/src/i18n/messages/pt/demo.ts",
+    "apps/web/src/i18n/messages/pt/home.ts",
+    "apps/web/src/i18n/messages/pt/watch.ts",
+    "apps/web/src/lib/providers/twitch/index.ts",
+    "apps/web/src/lib/providers/types.ts",
+    "apps/web/src/lib/providers/youtube/index.ts",
+    "packages/shared/src/react/CaptionSettingsForm.tsx",
+    "packages/shared/src/react/DubbingControls.tsx",
+    "packages/shared/src/react/LanguageSettings.tsx",
+    "packages/shared/src/react/StatusBadge.tsx",
+    "packages/shared/src/react/TranscriptView.tsx",
+    "packages/shared/src/react/i18n/de.ts",
+    "packages/shared/src/react/i18n/es.ts",
+    "packages/shared/src/react/i18n/fr.ts",
+    "packages/shared/src/react/i18n/ja.ts",
+    "packages/shared/src/react/i18n/pt.ts",
+    "packages/shared/src/react/labels.ts",
+    "packages/shared/src/theme.css"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-6",
+  "turn_id": "c4bc14aac95b",
+  "compact_transcript_start": 0,
+  "session_token_usage": {
+    "input_tokens": 98,
+    "cache_creation_tokens": 344370,
+    "cache_read_tokens": 6197219,
+    "output_tokens": 43410,
+    "api_call_count": 45
+  },
+  "redaction": {
+    "replacements": 33,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 23,
+      "key_context": 7,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01DWUAyiM7iVJDTpZF8e7EBR",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "deslop-ui"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "c4bc14aac95b",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 93,
+        "end": 94,
+        "entry_ids": [
+          "6893e196-cfd2-4185-b95a-567edf91f86f"
+        ],
+        "tool_use_id": "toolu_01DWUAyiM7iVJDTpZF8e7EBR"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01DWUAyiM7iVJDTpZF8e7EBR"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: deslop-ui",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01Q6zPB9TQgoYnSRRVh58a5y",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "anthropic-skills:chrome-browser"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "c4bc14aac95b",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 577,
+        "end": 578,
+        "entry_ids": [
+          "36f9bdbf-6abc-4c3c-b16f-b52dba8e6f33"
+        ],
+        "tool_use_id": "toolu_01Q6zPB9TQgoYnSRRVh58a5y"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01Q6zPB9TQgoYnSRRVh58a5y"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: anthropic-skills:chrome-browser",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 2
+  }
+}

@@ -1,0 +1,17 @@
+we cant use ms rachel as an example because YouTube won't play this video outside youtube.com. The owner may have turned off embedding, or the video may be restricted.
+
+we need to find a replacement
+
+---
+
+<task-notification>
+<task-id>bfr2r040w</task-id>
+<tool-use-id>toolu_01Kg8sSiFHL8CHr5xE6ko598</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-rizelscarlett-Documents-agent-experiments-voice-experiments-live-captions/25b918ad-70fe-4dd0-bded-f3d3c398a216/tasks/bfr2r040w.output</output-file>
+<status>completed</status>
+<summary>Background command "Play the top candidates in parallel and confirm the video advances" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+okay switch to nat geo
