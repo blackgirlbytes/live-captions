@@ -18,11 +18,11 @@ Use this text for the English listing. The manifest supplies the name and short 
 >
 > Optional live dubbing speaks translated phrases in another language while the original audio plays quietly. Choose Live dubbing after starting Heard. Dubbing works while that panel stays open, uses on-device translation and Deepgram speech synthesis, and adds speech-synthesis charges to transcription charges.
 >
-> An optional profanity filter mutes English swear words and hides them in captions. It plays the tab's sound and picture about 2 seconds late, works on your computer, and may miss some words.
->
 > You need a Deepgram API key. Add your own key in Settings; it stays in this browser and goes only to Deepgram. Deepgram bills usage to your account. A local Heard server can issue short-lived tokens instead if you choose to run one.
 >
 > When you start Heard, it sends the selected tab's audio directly to Deepgram for transcription. If you turn on dubbing, translated phrases also go to Deepgram for speech synthesis. Heard does not store transcripts or run on tabs you have not started. Read the privacy policy for details.
+>
+> Also included: an optional profanity filter, off by default, that mutes many English swear words in live streams, podcasts and other audio and hides them in captions. Sound and picture play about 2 seconds late while it is on, and it may miss some words.
 >
 > Limits: one tab at a time; Chrome cannot capture protected media or restricted pages. Transcript timestamps count from the start of capture. Translation and dubbing require a Chrome version and language pair supported by Chrome's Translator.
 
