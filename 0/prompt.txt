@@ -1,0 +1,5 @@
+is it possible to do oauth login rather than provide your api key..does the sdk have that
+
+---
+
+look harder..find other apps that may do this
