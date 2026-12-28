@@ -1,0 +1,21 @@
+Create a video, a promo video. Of the changes that we made which is the profanity filter and our updated UI. So think about it from a user perspective, not a developer perspective. You're like, hey, there's these new features, show how it works in practice. Maybe use a video that even has swears if you need one know but I think you would probably use a video that has swears and block it out the go to F to sleep video might be a good one.
+
+---
+
+<task-notification>
+<task-id>birpgy2eo</task-id>
+<tool-use-id>toolu_01GTiyftt3G7PK5mCDgBxX49</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-rizelscarlett-Documents-agent-experiments-voice-experiments-live-captions/45e162ab-3bdf-49ba-b1a0-0a3dfa480f67/tasks/birpgy2eo.output</output-file>
+<status>failed</status>
+<summary>Background command "Rerun the filter recording on the right tab" failed with exit code 144</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>buto5znvg</task-id>
+<tool-use-id>toolu_012oVbgRLUDJJyPm4KhmknaE</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-rizelscarlett-Documents-agent-experiments-voice-experiments-live-captions/45e162ab-3bdf-49ba-b1a0-0a3dfa480f67/tasks/buto5znvg.output</output-file>
+<status>completed</status>
+<summary>Background command "Render remaining frames in parallel and encode the video" completed (exit code 0)</summary>
+</task-notification>
