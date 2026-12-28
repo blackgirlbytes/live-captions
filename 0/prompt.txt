@@ -1,0 +1,1 @@
+I have two different changes. Some are like UI changes that improve the UI and some are like a new feature that I was adding. Can we just separate those and have the UI changes be pushed to main and deployed and then the new feature be something like we're continuing to work on.
