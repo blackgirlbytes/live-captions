@@ -26,11 +26,13 @@ export const STORAGE_KEYS = {
 export const SESSION_KEYS = {
   /** One-shot request from the popup: open the side panel on this view. */
   sidepanelView: "sidepanelView",
+  /** False once the user picks a caption language while dubbing; back to true when dubbing ends. */
+  captionsFollowDub: "captionsFollowDub",
 } as const;
 
 /** Popup → side panel: "show this view". Scoped to a window; expires instead of being consumed. */
 export interface SidepanelViewRequest {
-  view: "settings";
+  view: "transcript" | "dubbing" | "key" | "server";
   windowId: number;
   at: number;
 }

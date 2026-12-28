@@ -11,11 +11,11 @@ const word = (punctuated: string, language?: string) => ({
 });
 
 describe("isSwear", () => {
-  it.each(["fuck", "Motherfuckers!", "bullshit.", "damn", "goddamn", "hell", "ass", "bad-ass", "assholes", "bitch,", "crappy", "pissed", "dick"])("catches %s", (w) => {
+  it.each(["fuck", "Motherfuckers!", "bullshit.", "damn", "goddamn", "hell", "ass", "bad-ass", "assholes", "bitch,", "crappy", "pissed", "dick", "hell's"])("catches %s", (w) => {
     expect(isSwear(word(w))).toBe(true);
   });
 
-  it.each(["class", "hello", "shell", "Arsenal", "arsenic", "shiitake", "shitake", "assess", "cocktail", "peacock", "scrap", "Dick", "retardant", "title", "grass"])("leaves %s alone", (w) => {
+  it.each(["class", "hello", "shell", "Arsenal", "arsenic", "shiitake", "shitake", "assess", "cocktail", "peacock", "scrap", "Dick", "retardant", "title", "grass", "he'll", "he’ll"])("leaves %s alone", (w) => {
     expect(isSwear(word(w))).toBe(false);
   });
 

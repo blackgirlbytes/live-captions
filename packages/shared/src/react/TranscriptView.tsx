@@ -20,6 +20,8 @@ export interface TranscriptViewProps {
   translations?: Record<string, string>;
   /** Translation of the live caption, shown in place of the in-progress line. */
   captionTranslation?: string | null;
+  /** Put each timestamp above its line instead of in a column (narrow panels). */
+  stacked?: boolean;
   className?: string;
   /** UI words; English by default. */
   labels?: Partial<TranscriptViewLabels>;
@@ -37,6 +39,7 @@ export function TranscriptView({
   emptyState,
   translations,
   captionTranslation = null,
+  stacked = false,
   className = "",
   labels,
 }: TranscriptViewProps) {
@@ -95,18 +98,20 @@ export function TranscriptView({
             {q ? L.noMatches(query.trim()) : emptyState ?? L.empty}
           </div>
         ) : (
-          <ol className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1">
+          <ol className={stacked ? "space-y-4" : "grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1"}>
             {/* One shared timestamp column, as wide as the widest timestamp, so long livestream times never touch the text. */}
-            {visible.map((line) => {
+            {visible.map((line, i) => {
               const t = lineTimes(line, timeBase);
               const seekable = Boolean(onSeek) && timeBase === "media" && line.mediaStart !== null;
               const active = line.id === activeId;
               return (
                 <li
                   key={line.id}
-                  className={`group col-span-2 grid grid-cols-subgrid items-baseline rounded-lg px-2 py-1.5 transition-colors ${
-                    active ? "bg-ink-800" : "hover:bg-ink-850"
-                  }`}
+                  className={
+                    stacked
+                      ? "space-y-1"
+                      : `group col-span-2 grid grid-cols-subgrid items-baseline rounded-lg px-2 py-1.5 transition-colors ${active ? "bg-ink-800" : "hover:bg-ink-850"}`
+                  }
                 >
                   {seekable ? (
                     <button
@@ -118,19 +123,27 @@ export function TranscriptView({
                       {formatTimestamp(t.start)}
                     </button>
                   ) : (
-                    <span className="font-mono text-xs tabular-nums text-ink-500">{formatTimestamp(t.start)}</span>
+                    <span
+                      className={
+                        stacked
+                          ? `block text-xs tabular-nums ${live && !q && i === visible.length - 1 ? "text-accent" : "text-ink-400"}`
+                          : "font-mono text-xs tabular-nums text-ink-500"
+                      }
+                    >
+                      {formatTimestamp(t.start)}
+                    </span>
                   )}
                   {translations?.[line.id] && translations[line.id] !== line.text ? (
                     <div dir="auto">
-                      <p className={`text-[0.95rem] leading-relaxed ${active ? "text-ink-100" : "text-ink-200"}`}>
+                      <p className={`text-[0.95rem] leading-relaxed ${active || stacked ? "text-ink-100" : "text-ink-200"}`}>
                         <Highlight text={translations[line.id]!} query={q} />
                       </p>
-                      <p className="mt-0.5 text-[0.8rem] leading-relaxed text-ink-500" lang={line.language}>
+                      <p className={`mt-0.5 leading-relaxed ${stacked ? "text-[0.85rem] text-ink-400" : "text-[0.8rem] text-ink-500"}`} lang={line.language}>
                         <Highlight text={line.text} query={q} />
                       </p>
                     </div>
                   ) : (
-                    <p dir="auto" lang={line.language} className={`text-[0.95rem] leading-relaxed ${active ? "text-ink-100" : "text-ink-200"}`}>
+                    <p dir="auto" lang={line.language} className={`text-[0.95rem] leading-relaxed ${active || stacked ? "text-ink-100" : "text-ink-200"}`}>
                       <Highlight text={line.text} query={q} />
                     </p>
                   )}
@@ -138,7 +151,7 @@ export function TranscriptView({
               );
             })}
             {draft && (
-              <li className="col-span-2 grid grid-cols-subgrid px-2 py-1.5">
+              <li className={stacked ? undefined : "col-span-2 grid grid-cols-subgrid px-2 py-1.5"}>
                 <p dir="auto" className="col-start-2 text-[0.95rem] leading-relaxed text-ink-400 italic">{draft}</p>
               </li>
             )}

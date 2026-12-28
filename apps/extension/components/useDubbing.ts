@@ -153,11 +153,21 @@ export function useDubbing({ snap, capturing, spokenLanguage }: { snap: SessionS
     [pipeline, post, pair],
   );
 
+  /** Start again after dubbing gave up (`enabled` is still true, so the effect above won't). */
+  const retry = useCallback(() => {
+    pipeline.stop();
+    post({ type: "disable" });
+    setIssue(null);
+    pipeline.start();
+    post({ type: "enable", language: settings.language, accent: settings.accent });
+  }, [pipeline, post, settings.language, settings.accent]);
+
   return {
     settings,
     setSettings,
     enabled: enabled && capturing,
     setDubbing,
+    retry,
     issue,
     state: snap.dub,
     /** Whether the language pair is on this device, and its one-time download (call from a click). */
@@ -168,7 +178,7 @@ export function useDubbing({ snap, capturing, spokenLanguage }: { snap: SessionS
 }
 
 /** The spoken language the captions detected most recently, if any ("Detect" only). */
-function detectedLanguage(snap: SessionSnapshot): string | null {
+export function detectedLanguage(snap: SessionSnapshot): string | null {
   const t = snap.transcript;
   if (t.caption.language) return t.caption.language;
   for (let i = t.lines.length - 1; i >= 0; i--) {

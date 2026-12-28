@@ -154,10 +154,14 @@ try {
   log("first line:", (await lines())[0].text);
 
   // Turn dubbing on with a real click (a translator download needs a user gesture).
-  // The switch lives in the side panel's Settings tab.
-  await panel.evaluate(() => [...document.querySelectorAll("nav button")].find((b) => b.textContent.trim() === "Settings").click());
-  const toggle = await panel.waitForSelector('[data-testid="dub-toggle"]:not([disabled])', { timeout: 10000 });
-  await toggle.click();
+  await (await panel.waitForSelector('[data-testid="dubbing"]')).click();
+  const next = await panel.waitForSelector('[data-testid="dub-start"]:not([disabled]), [data-testid="dub-download"]', { timeout: 20000 });
+  const needsDownload = (await next.evaluate((b) => b.dataset.testid)) === "dub-download";
+  await next.click();
+  if (needsDownload) {
+    log("downloading the language pack");
+    await (await panel.waitForSelector('[data-testid="dub-start"]:not([disabled])', { timeout: 120000 })).click();
+  }
   const enabledAt = Date.now();
   log(`dubbing on (${DUB_LANGUAGE}), original audio ducked to 10%`);
 
@@ -181,16 +185,12 @@ try {
   }
   check(uniq.length > 0, "dub delay was measured");
 
-  // Captions follow the dub: the settings say so, and transcript lines show translations.
-  const followNote = await panel.evaluate(() => document.body.innerText.includes("follow live dubbing"));
-  check(followNote, "the caption language says it follows live dubbing");
-  const tab = (name) => panel.evaluate((n) => [...document.querySelectorAll("nav button")].find((b) => b.textContent.trim() === n).click(), name);
+  // Captions follow the dub: the captions row says so, and transcript lines show translations.
+  const follows = await panel.evaluate(() => document.querySelector('[data-testid="captions"]').innerText.includes("Follow dubbing"));
+  check(follows, "the captions row says it follows dubbing");
   const translatedLines = () => panel.evaluate(() => document.querySelectorAll('li div[dir="auto"]').length);
-  await tab("Transcript");
-  await sleep(500);
   const translatedWhileDubbing = await translatedLines();
   check(translatedWhileDubbing > 0, `transcript lines are translated into the dub language (${translatedWhileDubbing})`);
-  await tab("Settings");
   const skipped = (await dubs()).at(-1)?.skipped ?? 0;
   log("phrases skipped to stay near live:", skipped);
   const statuses = [...new Set((await dubs()).map((d) => d.status))];
@@ -215,12 +215,11 @@ try {
     document.querySelector("video").muted = false;
   });
 
-  // Off again: back to "off" right away. (Switching tabs re-rendered the switch: find it again.)
-  await (await panel.waitForSelector('[data-testid="dub-toggle"]')).click();
+  // Off again: back to "off" right away.
+  await (await panel.waitForSelector('[data-testid="dub-stop"]')).click();
   const offAt = Date.now();
   await waitFor(async () => (await dubs()).some((d) => d.t >= offAt && d.status === "off"), 5000, "dubbing to turn off");
   check(true, `dubbing off in ${Date.now() - offAt} ms`);
-  await tab("Transcript");
   await sleep(1000);
   check((await translatedLines()) === 0, "captions go back to the saved language (original) when dubbing is off");
 

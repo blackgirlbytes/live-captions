@@ -21,12 +21,20 @@ const ENGLISH = [
   /^retard(s|ed)?$/,
 ];
 
+/** Words Deepgram is told to listen for: over noise it otherwise hears "nitter" or "beats". */
+export const SWEAR_KEYTERMS = [
+  "fuck", "fucking", "fucker", "motherfucker", "shit", "bullshit", "bitch", "bitches", "son of a bitch",
+  "asshole", "ass", "dumbass", "damn", "goddamn", "hell", "bastard", "crap", "piss", "pissed",
+  "dick", "cock", "pussy", "cunt", "slut", "whore", "nigga", "nigger", "faggot", "retard",
+];
+
 /** Deepgram's own profanity filter isn't used: it misses words ("hell") and hides names ("Dick Van Dyke"). */
 export function isSwear(word: DgWord, spokenLanguage = "multi"): boolean {
   const language = word.language ?? spokenLanguage;
   const english = language === "multi" || language.startsWith("en");
-  const text = word.word.toLowerCase().replace(/[^a-z-]/g, "");
-  return [text.replace(/-/g, ""), ...text.split("-")].some((part) => {
+  // Apostrophes split too, so "he'll" isn't read as "hell".
+  const text = word.word.toLowerCase().replace(/['’]/g, " ").replace(/[^a-z -]/g, "");
+  return [text.replace(/-/g, ""), ...text.split(/[ -]/)].some((part) => {
     if (!part) return false;
     if (ALWAYS.some((r) => r.test(part))) return true;
     if (!english) return false;

@@ -239,6 +239,25 @@ describe("silencing swear words", () => {
     await s.stop();
   });
 
+  it("listens for English swears instead of auto-detecting, unless a language was picked", async () => {
+    const s = await silencing();
+    const params = () => new URL(FakeWS.all.at(-1)!.url).searchParams;
+    expect(params().get("language")).toBe("en");
+    expect(params().getAll("keyterm")).toContain("bitch");
+    FakeWS.all[0]!.emit(final("hello there", 0));
+    expect(s.getState().lines[0]!.language).toBe("en"); // translation needs it
+    s.setSilenceSwears(false);
+    await vi.waitFor(() => expect(FakeWS.all.length).toBe(2));
+    expect(params().get("language")).toBe("multi");
+    expect(params().getAll("keyterm")).toEqual([]);
+    FakeWS.all[1]!.open();
+    s.setLanguages("de", "");
+    s.setSilenceSwears(true);
+    await vi.waitFor(() => expect(params().get("language")).toBe("de"));
+    expect(params().getAll("keyterm")).toEqual([]);
+    await s.stop();
+  });
+
   it("changes nothing while off", async () => {
     const s = makeSession();
     await s.start(fakeStream());

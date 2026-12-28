@@ -1,7 +1,7 @@
 import { startPcmCapture, stopStream, PCM_TARGET_SAMPLE_RATE, type PcmCapture } from "./audio";
 import { buildListenUrl, describeClose, DeepgramSocket, type DeepgramServerMessage } from "./deepgram";
 import { AUTO_LANGUAGE } from "./settings";
-import { isSwear, maskSwears } from "./swears";
+import { isSwear, maskSwears, SWEAR_KEYTERMS } from "./swears";
 import { StreamTimeMap } from "./time-map";
 import { TranslationEngine } from "./translate";
 import { initialTranscriptState, reduceTranscript, TranscriptAssembler, type DgResults, type DgWord } from "./transcript";
@@ -221,7 +221,8 @@ export class TranscriptionSession {
   /**
    * Silence swear words: the audio plays SILENCE_DELAY_SECONDS late, with them muted, and
    * they show as "…" in the transcript. Audio Deepgram hasn't checked is never played, so a
-   * lost connection means silence. Needs `preservePlayback`.
+   * lost connection means silence. Needs `preservePlayback`. Reconnects, because Deepgram is
+   * asked to listen differently (see `listenLanguage`).
    */
   setSilenceSwears(on: boolean): void {
     if (on === this.silencing) return;
@@ -229,6 +230,7 @@ export class TranscriptionSession {
     this.held = false;
     this.capture?.setDelay(on ? SILENCE_DELAY_SECONDS : 0);
     if (on) this.capture?.clear(this.checkedUntil);
+    if (this.running && this.socket) void this.reconnectNow();
   }
 
   /** While silencing: freeze the late audio with a paused video, and drop it after a jump. */
@@ -284,6 +286,15 @@ export class TranscriptionSession {
   }
 
   /* ----------------------------- internals ----------------------------- */
+
+  /**
+   * Auto-detect mishears far more swears in noisy audio than the English model does (it caught
+   * 5 of 21 in a shouting clip, English 20), so silencing listens for English unless the user
+   * picked a language.
+   */
+  private get listenLanguage(): string {
+    return this.silencing && this.spokenLanguage === AUTO_LANGUAGE ? "en" : this.spokenLanguage;
+  }
 
   private createAssembler() {
     return new TranscriptAssembler((e) => this.dispatch(e), {
@@ -365,8 +376,10 @@ export class TranscriptionSession {
 
     this.connOffset = null;
     this.assembler.newSpeakerSet();
+    const language = this.listenLanguage;
+    const keyterms = [...(this.opts.deepgram?.keyterms ?? []), ...(this.silencing && language.startsWith("en") ? SWEAR_KEYTERMS : [])];
     const url = buildListenUrl(
-      { ...this.opts.deepgram, language: this.spokenLanguage, diarize: this.diarize || this.opts.deepgram?.diarize },
+      { ...this.opts.deepgram, language, keyterms, diarize: this.diarize || this.opts.deepgram?.diarize },
       this.opts.listenBaseUrl,
     );
     const socket = new DeepgramSocket(credential, url, {
@@ -413,7 +426,7 @@ export class TranscriptionSession {
   private handleMessage(msg: DeepgramServerMessage) {
     switch (msg.type) {
       case "Results":
-        this.assembler.handleResults(this.check(msg as DgResults), this.connOffsetValue());
+        this.assembler.handleResults(this.check(this.labelLanguage(msg as DgResults)), this.connOffsetValue());
         if (this.attempts > 0) this.attempts = 0;
         break;
       case "UtteranceEnd":
@@ -424,10 +437,18 @@ export class TranscriptionSession {
     }
   }
 
+  /** Translation needs the detected language, which Deepgram only reports when auto-detecting. */
+  private labelLanguage(msg: DgResults): DgResults {
+    const language = this.listenLanguage;
+    if (language === this.spokenLanguage || !msg.channel) return msg;
+    const alternatives = msg.channel.alternatives.map((alt) => ({ ...alt, languages: [language], words: alt.words?.map((w) => ({ ...w, language })) }));
+    return { ...msg, channel: { ...msg.channel, alternatives } };
+  }
+
   /** Mute the swears in these results, then let everything they cover be heard. */
   private check(msg: DgResults): DgResults {
     const offset = this.connOffsetValue();
-    const swears = (word: DgWord) => isSwear(word, this.spokenLanguage);
+    const swears = (word: DgWord) => isSwear(word, this.listenLanguage);
     if (this.silencing) {
       for (const w of msg.channel?.alternatives?.[0]?.words ?? []) {
         if (swears(w)) this.capture?.mute(offset + w.start - MUTE_BEFORE_SECONDS, offset + w.end + MUTE_AFTER_SECONDS);

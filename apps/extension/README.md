@@ -31,15 +31,15 @@ popup / side panel ──start(tabId)──► background (service worker)
 - **background** (`entrypoints/background.ts`): one capture at a time. It keeps no state of its own; it asks the offscreen document (`get-state`) whenever it needs to know something, so the service worker can be suspended at any time. It sets a red **LIVE** badge on the captured tab, injects the overlay, relays caption events to it, stops when the tab closes, and re-injects the overlay after a full navigation when Chrome allows it.
 - **offscreen document** (`entrypoints/offscreen/`): the only place audio is handled. It runs `TranscriptionSession` with `preservePlayback: true`, because `tabCapture` mutes the tab unless the audio is routed back to the speakers. Transcripts stay in memory and are never written to storage.
 - **overlay** (`entrypoints/overlay.content/`): a runtime-registered content script, injected only into the tab you start. It renders in a shadow root with hand-written CSS. You can drag it, resize it from the corner, and close it with ×. It applies your caption settings as you change them, moves into the fullscreen element when a video goes fullscreen, and remembers its position.
-- **side panel** (`entrypoints/sidepanel/`): Start/Stop, the live transcript with search, copy and download (TXT/SRT/VTT), and **Settings**: your Deepgram key, the server URL and caption style.
-- **popup** (`entrypoints/popup/`): the main on/off switch for the current tab, plus "Show captions overlay", "Open transcript panel" and (in server mode) "Open Heard web". When no key is available it says so and links straight to the key setting.
+- **side panel** (`entrypoints/sidepanel/`): Start/Stop, the caption language, live dubbing, and the transcript with search, copy and download (TXT/SRT/VTT). The gear opens **Settings**: interface language, your Deepgram key and the server. It also does the translating, so translated captions and dubbing need it open.
+- **popup** (`entrypoints/popup/`): **Start Heard** / **Stop Heard** for the current tab, then quick adjustments while it runs: captions (off, original or translated), their appearance, and the profanity filter. **Live dubbing** and **Open transcript** open the side panel. "Off" only hides the caption box; the transcript, dubbing and filter keep going. When no key is available it says so and links straight to the key page.
 - **messages** (`utils/messages.ts`): the typed message protocol between all of the above.
 
 The AudioWorklet file `pcm-worklet.js` is generated at build time from `PCM_WORKLET_SOURCE` in `@heard/shared` (a `build:publicAssets` hook in `wxt.config.ts`), so there's a single source.
 
 ### Live dubbing
 
-The **Live dubbing** switch in the side panel's Settings tab speaks the transcript in another language. The panel turns final lines into phrases and translates them with Chrome's translator, then sends them over a port (`heard-dub`) to the offscreen document. The offscreen document synthesizes them with Deepgram Flux TTS (`wss://api.deepgram.com/v2/speak`, same credential as the captions) and plays them. Because playback happens there, `tabCapture` never records the dub. The captured audio's playback path has its own gain node, so the original drops to a fixed 10% while dubbing and Deepgram still hears full-level audio. The overlay content script reports the page video's play, pause and seek. Closing the panel turns dubbing off and restores the original. Design, measurements and limits: [docs/live-dubbing.md](../../docs/live-dubbing.md).
+**Live dubbing** in the side panel speaks the transcript in another language. The panel turns final lines into phrases and translates them with Chrome's translator, then sends them over a port (`heard-dub`) to the offscreen document. The offscreen document synthesizes them with Deepgram Flux TTS (`wss://api.deepgram.com/v2/speak`, same credential as the captions) and plays them. Because playback happens there, `tabCapture` never records the dub. The captured audio's playback path has its own gain node, so the original drops to a fixed 10% while dubbing and Deepgram still hears full-level audio. The overlay content script reports the page video's play, pause and seek. Closing the panel turns dubbing off and restores the original. Design, measurements and limits: [docs/live-dubbing.md](../../docs/live-dubbing.md).
 
 ## Build & develop
 
@@ -71,7 +71,7 @@ The extension needs one of two things to talk to Deepgram. **A saved key always 
 ### Standalone: bring your own key (no server)
 
 1. Create a key at [console.deepgram.com](https://console.deepgram.com/). Make a **dedicated key for Heard** with the fewest permissions (Member or lower) and an **expiry date**, so you can revoke it without touching anything else.
-2. Open the side panel → **Settings** → **Deepgram key**, paste it and press **Verify & save**. Heard briefly opens a Deepgram streaming socket to check the key (Deepgram's REST API doesn't allow browser requests). Rejected, malformed or unverifiable (offline) keys are not saved.
+2. Open **Settings** (the gear) → **Deepgram key**, paste it and press **Verify & save**. Heard briefly opens a Deepgram streaming socket to check the key (Deepgram's REST API doesn't allow browser requests). Rejected, malformed or unverifiable (offline) keys are not saved.
 3. The status line reads "Using your key (••••last4)". **Forget key** removes it.
 
 That's it: no Heard server, no build-time config. Usage is billed to your Deepgram account. If Deepgram rejects a saved key when you start (deleted or expired), captions stop with an error and a **Check your key** button instead of retrying.
@@ -94,7 +94,7 @@ With no key saved, each connect asks the Heard web app for a short-lived token, 
 Server URL:
 - **Default:** `http://localhost:3100`. Run the web app with `npm run dev:web` from the repo root, with `DEEPGRAM_API_KEY` in `apps/web/.env.local`.
 - **At build time:** `WXT_HEARD_URL=https://heard.example.com npx wxt build`.
-- **At runtime:** side panel → **Settings** → **Server URL**. The value is saved in `chrome.storage.local` and used the next time you press Start. **Reset** returns to the build-time default. It's ignored while your own key is saved.
+- **At runtime:** **Settings** (the gear) → **Server**. The value is saved in `chrome.storage.local` and used the next time you press Start. **Reset** returns to the build-time default. It's ignored while your own key is saved.
 
 Remote server URLs must use HTTPS. Plain HTTP is accepted only for `localhost`, `127.0.0.1`, and `::1` during local development, because a token sent over remote HTTP could be intercepted.
 
@@ -103,24 +103,25 @@ Remote server URLs must use HTTPS. Plain HTTP is accepted only for `localhost`, 
 Run it once in each mode: with your own key and no server, and with no key and the web app running at the server URL.
 
 **Key setup**
-- [ ] No key and no server: the popup and side panel say a key is needed. The popup's **Add your key** opens the side panel on the key field.
+- [ ] No key and no server: the popup and side panel say a key is needed. **Add your Deepgram key** opens the side panel on the key page.
 - [ ] A wrong key shows "Deepgram rejected this key" and isn't saved. A good key shows "Using your key (••••last4)".
 - [ ] Show/Hide reveals and hides the pasted key. **Forget key** returns to server mode.
 - [ ] A saved key that has since been deleted in the Deepgram console: Start ends with an "API key" error and a **Check your key** button.
 
 **YouTube VOD**
-- [ ] Open a YouTube video and play it. Click the Heard icon and turn on **AI captions**.
-- [ ] The badge shows a red **LIVE**, the popup says "Captioning this tab's audio", and you can **still hear** the video.
+- [ ] Open a YouTube video and play it. Click the Heard icon and press **Start Heard**.
+- [ ] The badge shows a red **LIVE**, the popup stays open and shows its controls, and you can **still hear** the video.
 - [ ] The caption box appears near the bottom of the page within 1–2 s of speech, and interim words update as people talk.
 - [ ] Drag the box: it stays inside the viewport. Drag the corner: the width changes. Reload the page: the box comes back in the same place.
 - [ ] Clicks on the YouTube player and page outside the box still work.
 - [ ] Press **f** for fullscreen: captions stay visible over the video. Exit fullscreen: they're still there.
-- [ ] Click × on the box: it disappears, and the popup now offers **Show captions overlay**, which brings it back.
-- [ ] **Open transcript panel**: lines arrive with timestamps. Search highlights matches. Copy works. Download produces TXT, SRT and VTT files.
-- [ ] Change the caption style (size, background, color, font, lines) in the side panel: the box updates live.
+- [ ] Click × on the box: it disappears, and the popup says **Captions: Off**. Picking a language brings it back.
+- [ ] **Open transcript**: lines arrive with timestamps. Search highlights matches. Copy works. Download produces TXT, SRT and VTT files.
+- [ ] **Appearance** (size, font, color, background, opacity, lines): the preview and the box update live.
+- [ ] Set captions to **Off**: the box goes, and the transcript and profanity filter keep working. Pick a translated language in the popup: the side panel opens.
 - [ ] Pause the video, then resume: captions continue. Seek: there are no duplicated lines.
 - [ ] Click a different video on YouTube (in-page navigation): captions keep flowing. Do a full reload: the overlay comes back.
-- [ ] Turn captions off in the popup: the badge clears, the overlay disappears, and Chrome's "sharing this tab" indicator goes away. The side panel keeps the transcript until it's closed.
+- [ ] Press **Stop Heard**: the badge clears, the overlay disappears, and Chrome's "sharing this tab" indicator goes away. The side panel keeps the transcript until it's closed.
 - [ ] Close the captured tab while it's live: capture stops and the badge clears.
 
 **YouTube livestream**
@@ -139,30 +140,32 @@ Nothing in the extension is site-specific, so each of these should work like You
 - [ ] **Instagram Live:** `instagram.com/<user>/live` (signed in). Same portrait checks as TikTok.
 - [ ] **Muted autoplay** (X, LinkedIn, Instagram): start captions on a muted video. The box says to unmute; unmuting removes the hint and captions start.
 
-**Silencing swear words**
-- [ ] Off by default. Turn on **Silence swear words** in the popup or in **Settings**, then start: sound and picture begin about 2 seconds late, in sync, and captions match them.
+**Profanity filter**
+- [ ] Off by default. Turn on **Profanity filter** in the popup: sound and picture run about 2 seconds late, in sync, and captions match them. It stays on for the next session.
 - [ ] A swear word is silent, and shows as "…" in the captions and transcript. The words around it are audible.
 - [ ] Pause, resume, seek, theater mode and fullscreen: the picture stays on the player and in sync.
+- [ ] A YouTube Short looping: the ending is seen and heard each time, with no freeze at the restart.
 - [ ] Turn Wi-Fi off: the sound stops within about 2 seconds and the caption box says why. Turn it back on: sound returns. If reconnecting fails for good, the video pauses.
 - [ ] Turning the switch off mid-video goes straight back to the normal sound and picture.
 
 **Edge cases**
-- [ ] On `chrome://extensions` or the Chrome Web Store, the toggle is disabled with an explanation.
+- [ ] On `chrome://extensions` or the Chrome Web Store, **Start Heard** is disabled with an explanation.
 - [ ] Start on tab A, then start on tab B: A stops (badge cleared) and B starts.
 - [ ] With no key and the server URL pointing at a dead server, Start says a Deepgram key is needed and offers **Add your Deepgram key**.
 
 ### Live dubbing
 
-- [ ] **Live dubbing** is off and disabled until captions start, and says so.
-- [ ] Turning it on: the original drops to about 10%, the status goes Connecting → Listening → Translating → Playing dubbed audio, and the delay shows.
+- [ ] **Live dubbing** is off, and says to start Heard first. Until speech is detected it shows "Listening for the spoken language…".
+- [ ] A language pair Chrome doesn't have yet shows **Download language pack**, then progress, then "… is ready" and **Start dubbing**.
+- [ ] **Start dubbing**: the original drops to about 10%, the status goes Connecting → Listening → Translating → Playing dubbed audio, and the delay shows.
 - [ ] In a two-person interview, the speakers get different voices, a lower one for the lower-sounding speaker. A voice may be a placeholder for the first phrase, then stays put.
-- [ ] With **Show captions in** set to the spoken language, turning dubbing on switches the captions and transcript to the dub language (originals under each transcript line), and the picker says it follows dubbing. Picking a caption language while dubbing keeps that choice; turning dubbing off restores the saved one.
+- [ ] Starting dubbing switches the captions and the whole transcript to the dub language (originals under each line), and **Captions** says "Follow dubbing" in the panel and popup. Picking a caption language while dubbing keeps that choice; turning dubbing off restores the saved one.
 - [ ] **Accent** appears only for English, Portuguese, German and Dutch. Changing it switches at the next phrase. The original stays at about 10% and captions keep coming.
 - [ ] Seeking or pausing the video stops the dub straight away and drops queued phrases; playing resumes it.
 - [ ] Changing **Hear it in** drops what was queued and continues in the new language.
-- [ ] Turning it off stops speech immediately and restores the original volume.
+- [ ] **Stop dubbing** stops speech immediately, restores the original volume, and keeps captions running.
 - [ ] Closing the side panel while dubbing restores the original volume.
-- [ ] With a revoked key, dubbing shows "Dubbing unavailable", the original comes back, and captions continue.
+- [ ] With a revoked key, dubbing says why it stopped and offers **Try dubbing again**, the original comes back, and captions continue.
 - [ ] Automated: `npm run e2e:dubbing -w @heard/extension` with `E2E_USER_KEY` after a build.
 
 ## Permissions
@@ -171,8 +174,8 @@ Nothing in the extension is site-specific, so each of these should work like You
 |-------------|-----|
 | `tabCapture` | Capture the audio of the tab you start, and only that tab. |
 | `offscreen`  | MV3 service workers can't use `getUserMedia`, Web Audio or long-lived WebSockets. An offscreen document (reason `USER_MEDIA`) runs the capture and the Deepgram connection. |
-| `sidePanel`  | Live transcript, search/export and settings. |
-| `storage`    | Caption style, overlay position, server URL and your Deepgram key (`chrome.storage.local`). Transcripts are never stored. |
+| `sidePanel`  | Live transcript, search/export, live dubbing and settings. |
+| `storage`    | Caption style, overlay position, profanity filter, server URL and your Deepgram key (`chrome.storage.local`). Transcripts are never stored. |
 | `activeTab`  | Clicking the Heard icon grants temporary access to the current tab. That's what lets Chrome allow `tabCapture` and overlay injection without host permissions. |
 | `scripting`  | Inject the caption overlay into the captured tab on demand. |
 
@@ -180,12 +183,12 @@ There are **no host permissions** and **no always-on content scripts**. Heard re
 
 ## Known limitations
 
-- **Silencing swear words** (`packages/shared/src/core/swears.ts`) only knows English, and misses words Deepgram mishears or reports too late (about 2% of words in tests on live TV). Volume changes made in the page's player are heard about 2 seconds later. If a site puts the bare video element in fullscreen, the late picture can't be shown there, so the picture runs ahead of the sound.
+- **The profanity filter** (`packages/shared/src/core/swears.ts`) only knows English. With the spoken language on Auto-detect, it makes Deepgram listen for English, which catches far more swears in noisy videos; captions of other languages will be wrong until you pick that language or turn the filter off. It also misses words Deepgram mishears or reports too late (about 2% of words in tests on live TV). Volume changes made in the page's player are heard about 2 seconds later. If a site puts the bare video element in fullscreen, the late picture can't be shown there, so the picture runs ahead of the sound.
 - **tabCapture invocation rule.** Chrome only grants `tabCapture` for a tab after you've invoked the extension on that tab, for example by clicking the toolbar icon. Starting from the popup always works. Starting from the side panel works once the icon has been clicked on that tab. Otherwise the panel shows "Click the Heard toolbar icon on this tab, then Start."
 - **One tab at a time.** Starting on another tab stops the current capture.
 - **DRM / protected audio.** Some streaming sites (e.g. Netflix, some Widevine-protected players) deliver silent audio to tab capture, so there's nothing to transcribe.
 - **Restricted pages.** `chrome://` pages, the Chrome Web Store, other extensions' pages and the PDF viewer can't be captured or scripted.
-- **Overlay after navigation.** The `activeTab` grant may end when the captured tab navigates to another page (especially cross-origin). Capture continues and the transcript keeps flowing in the side panel, but the overlay can only be re-injected if Chrome still allows it. Click the Heard icon and choose "Show captions overlay" to bring it back.
+- **Overlay after navigation.** The `activeTab` grant may end when the captured tab navigates to another page (especially cross-origin). Capture continues and the transcript keeps flowing in the side panel, but the overlay can only be re-injected if Chrome still allows it. Click the Heard icon and set **Captions** to **Off** and back to bring it back.
 - **Service worker suspension.** Handled by design: the offscreen document owns all state and the background re-reads it on wake. The badge is per-tab, and Chrome resets it on navigation; the background restores it when the page finishes loading.
 - **Transcript lifetime.** Transcripts live only in memory. Stopping closes the offscreen document. An open side panel keeps showing the last transcript, but closing it (or the browser) discards it. Download first if you need a copy.
 - **Timestamps** are "time since capture started" (stream time), not video time, because capture is site-agnostic.

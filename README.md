@@ -54,7 +54,8 @@ live-captions/
 - **Interim vs. final results:** interim results update the caption as people speak. Final results are added to a line, and a line is committed when Deepgram detects end of speech (`speech_final` / `UtteranceEnd`). Long continuous speech is split at sentence boundaries so lines stay readable.
 - **No duplicate segments:** word timestamps are tracked on one timeline across reconnects. Words that were already finalized are dropped when audio is replayed or re-finalized.
 - **Reliability:** if the connection drops, audio is buffered (last 15 s). The app reconnects with exponential backoff and a fresh token, and reconnects right away when the browser comes back online. KeepAlive messages are sent during silence. Stopping sends `CloseStream` and waits for the final words before closing everything.
-- **Live dubbing (extension):** turn on **Live dubbing** in the side panel's Settings tab to hear the video in another language. Final transcript lines are grouped into phrases, translated on the device, spoken by Deepgram Flux TTS voices (`/v2/speak`), a different voice per speaker matched to how low or high they sound (speaker labels from Deepgram, pitch measured on the device), and played from the offscreen document, which isn't captured. While dubbing, the original plays at a fixed 10%, and captions and the transcript switch to the dub language (the original stays under each transcript line). Off by default, billed as extra Deepgram TTS usage. See [docs/live-dubbing.md](docs/live-dubbing.md).
+- **Profanity filter (extension):** mutes English swear words in what the tab plays and hides them in captions. Sound and picture run about 2 seconds late so a word can be muted before you hear it. Off by default; it can miss words.
+- **Live dubbing (extension):** choose **Live dubbing** in the popup or side panel to hear the video in another language. Final transcript lines are grouped into phrases, translated on the device, spoken by Deepgram Flux TTS voices (`/v2/speak`), a different voice per speaker matched to how low or high they sound (speaker labels from Deepgram, pitch measured on the device), and played from the offscreen document, which isn't captured. While dubbing, the original plays at a fixed 10%, and captions and the transcript switch to the dub language (the original stays under each transcript line). Off by default, billed as extra Deepgram TTS usage. See [docs/live-dubbing.md](docs/live-dubbing.md).
 - **Sync (web):** each audio chunk records the player's `currentTime`. So every line knows its position in the video, and clicking a timestamp seeks there. Pausing the video stops streaming, so silence isn't billed. Seeks are detected and flush the caption.
 
 ## Setup
@@ -102,8 +103,8 @@ npm run build -w @heard/extension
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select `apps/extension/.output/chrome-mv3`. The build prints this folder's full path (and on a Mac copies it to your clipboard). The folder starts with a dot, so the file picker hides it: on a Mac press **Cmd+Shift+G** and paste the path; on Linux press **Ctrl+L** and paste it (or **Ctrl+H** to show hidden folders); on Windows the folder is visible, or paste the path into the picker's address bar.
-3. Open the side panel's **Settings** and paste your Deepgram key. (Or skip this and keep the web app running with a server key; the extension then gets tokens from it.)
-4. Open a YouTube video, click the Heard toolbar icon, and turn **AI captions** on.
+3. Open Heard's **Settings** (the gear) and paste your Deepgram key. (Or skip this and keep the web app running with a server key; the extension then gets tokens from it.)
+4. Open a YouTube video, click the Heard toolbar icon, and press **Start Heard**.
 
 For hot reload during development use `npm run dev:extension`. See [apps/extension/README.md](apps/extension/README.md) for the manual test checklist, permissions rationale and more detail.
 

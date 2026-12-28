@@ -33,7 +33,7 @@ offscreen doc  DubOutput: VoiceCaster (speaker + pitch → voice)
 | `FluxSpeaker` | `…/dubbing/flux-tts.ts` | One persistent `/v2/speak` socket per voice (the first lower and higher voice of the accent are opened as soon as dubbing is turned on so the first phrase doesn't wait for the handshake; other voices open on first use), reopened quietly when Deepgram closes an idle one (after 60 s) or after a seek. Each phrase is a turn (`Speak` + `Flush`). Audio frames are matched to phrases in order, using `SpeechStarted` / `SpeechMetadata`. Phrases that arrive while it's connecting, or beyond 20 turns a minute, are merged into one turn. It reconnects with backoff, and never re-sends a turn that may already have played. Flux has no "clear" message, so cancelling closes the socket. |
 | `DubPlayer` | `…/dubbing/player.ts` | Schedules PCM back to back on one Web Audio clock, so phrases can't overlap. Voices synthesize in parallel, so a later phrase's audio waits until every earlier phrase has finished or been dropped; a phrase whose audio never comes is given up once it's too late. Skips a phrase whose first word would start more than 8 s after the original. Measures each phrase's delay. Suspends with the video. Never stores audio. |
 | `DubOutput` | `…/dubbing/output.ts` | Speaker + player + the status the UI shows: Connecting, Listening, Translating, Playing dubbed audio, Reconnecting, Dubbing unavailable. Ignores repeated phrases. |
-| `DubbingControls` | `packages/shared/src/react/DubbingControls.tsx` | Switch with a one-line status and delay, then language, an accent choice (only for English, Portuguese, German and Dutch), and a note on voices and cost. There's no voice picker: voices follow the speakers. Volumes are fixed (original 10%, dub 100%). In the extension it all lives in the side panel's Settings tab. |
+| `DubbingControl` | `apps/extension/components/DubbingControl.tsx` | The side panel's Live dubbing section. Shows only what the moment needs: waiting for the spoken language, the one-time language download, **Start dubbing**, then status, delay and **Stop dubbing**. Accents are offered only for English, Portuguese, German and Dutch. There's no voice picker: voices follow the speakers. Volumes are fixed (original 10%, dub 100%). |
 
 ### Why the work is split between the side panel and the offscreen document
 
@@ -59,15 +59,16 @@ or when the session stops.
 
 While dubbing is on, the captions on the video and the side panel's transcript switch to the
 dubbing language, so what you read matches what you hear. In the transcript, the original
-stays underneath each line. The caption language picker shows the dub's language with a note.
-Picking a caption language there while dubbing (for example the spoken language, to read the
+stays underneath each line. The Captions row says "Follow dubbing".
+Picking a caption language there, or in the popup, while dubbing (for example the spoken language, to read the
 original while hearing the dub) overrides it until dubbing is turned off. Turning dubbing off
-goes back to the saved caption language. Nothing extra is saved.
+goes back to the saved caption language. Whether captions follow is kept in
+`chrome.storage.session` so the popup and panel agree; nothing extra is saved for later.
 
 Captions translate line by line and the dub translates slightly larger phrases with the same
 on-device translator, so the wording can differ a little. Captions show up about as soon as
-the line is finalized, a couple of seconds before its dubbed audio. As with any change of
-caption language, lines from before the switch stay as they were.
+the line is finalized, a couple of seconds before its dubbed audio. Lines from before the
+switch are translated too, newest first (`TranslationEngine.catchUp`).
 
 The override lives in the side panel (`useSession().setCaptionOverride`, set from
 `sidepanel/App.tsx`), which already translates captions for the overlay.

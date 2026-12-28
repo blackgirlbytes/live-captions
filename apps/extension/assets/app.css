@@ -14,3 +14,8 @@
     cursor: pointer;
   }
 }
+
+mark.heard-hit {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}

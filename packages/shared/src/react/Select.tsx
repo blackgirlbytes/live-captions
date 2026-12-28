@@ -6,6 +6,8 @@ export interface SelectOption<T extends string = string> {
   label: string;
   /** BCP 47 tag for the label's own language (e.g. a language's native name). */
   lang?: string;
+  /** Shorter text for the closed control, when the label says more than fits there. */
+  short?: string;
 }
 
 export interface SelectProps<T extends string = string> {
@@ -17,8 +19,12 @@ export interface SelectProps<T extends string = string> {
   label?: string;
   /** Id of a visible label element. */
   "aria-labelledby"?: string;
-  /** `field` is a full-width form control; `compact` is a borderless menu button (e.g. a header language picker). */
-  variant?: "field" | "compact";
+  /**
+   * `field` is a full-width form control; `compact` is a borderless menu button (e.g. a header
+   * language picker); `row` is a settings row (`label` left, value right) whose list opens in
+   * the page below it, so a small window like an extension popup grows to fit.
+   */
+  variant?: "field" | "compact" | "row";
   /** Shown before the value (compact variant). */
   icon?: ReactNode;
   className?: string;
@@ -204,12 +210,17 @@ export function Select<T extends string = string>({
   };
 
   const compact = variant === "compact";
+  const row = variant === "row";
   const trigger = compact
     ? "inline-flex cursor-pointer items-center gap-1.5 rounded-lg py-1 pr-1.5 pl-2 text-inherit transition-colors hover:bg-ink-900 focus-visible:bg-ink-900 focus-visible:outline-2 focus-visible:outline-accent"
+    : row
+      ? "flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-lg text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     : `flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg bg-ink-850 pr-2 pl-2.5 text-left text-sm text-ink-100 ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
         open ? "ring-ink-500" : "ring-ink-700 hover:ring-ink-600"
       }`;
-  const panel = `heard-scroll absolute z-50 overflow-y-auto overscroll-contain rounded-lg bg-ink-850 p-1 text-sm shadow-xl shadow-black/50 ring-1 ring-ink-700 focus:outline-none ${
+  const panel = row
+    ? "heard-scroll relative mt-1 mb-2 overflow-y-auto overscroll-contain rounded-xl bg-ink-800 p-1 text-sm focus:outline-none"
+    : `heard-scroll absolute z-50 overflow-y-auto overscroll-contain rounded-lg bg-ink-850 p-1 text-sm shadow-xl shadow-black/50 ring-1 ring-ink-700 focus:outline-none ${
     placement.above ? "bottom-full mb-1" : "top-full mt-1"
   } ${compact ? "right-0 w-max max-w-[min(18rem,calc(100vw-2rem))] min-w-full" : "inset-x-0"}`;
 
@@ -222,15 +233,16 @@ export function Select<T extends string = string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-label={label}
+        aria-label={row ? undefined : label}
         aria-labelledby={label ? undefined : labelledBy ? `${labelledBy} ${valueId}` : undefined}
         onClick={() => (open ? close(true) : openAt(selectedIndex))}
         onKeyDown={onButtonKeyDown}
         className={trigger}
       >
         {icon}
-        <span id={valueId} lang={selected?.lang} className="min-w-0 flex-1 truncate">
-          {selected?.label}
+        {row && <span className="shrink-0 text-ink-100">{label}</span>}
+        <span id={valueId} lang={selected?.lang} className={`min-w-0 flex-1 truncate ${row ? "text-right text-ink-300" : ""}`}>
+          {selected?.short ?? selected?.label}
         </span>
         <ChevronDownIcon size={compact ? 13 : 15} className={`shrink-0 text-ink-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -249,7 +261,7 @@ export function Select<T extends string = string>({
             if (to && wrapper.current && !wrapper.current.contains(to)) close(false);
           }}
           className={panel}
-          style={{ maxHeight: placement.maxHeight }}
+          style={{ maxHeight: row ? PANEL_MAX : placement.maxHeight }}
         >
           {options.map((o, i) => {
             const isSelected = i === selectedIndex;

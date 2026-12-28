@@ -1,12 +1,29 @@
+import { useState } from "react";
 import { browser } from "wxt/browser";
-import { CaptionsIcon, ExternalIcon, PanelIcon, StatusBadge } from "@heard/shared/react";
-import { SwearSwitch } from "@/components/SwearSwitch";
-import { Wordmark } from "@/components/Logo";
-import { needsKey, useActiveTab, useCommands, useServerStatus, useServerUrl, useSession, useUserKey } from "@/components/hooks";
-import { restrictedReason, SESSION_KEYS, type SidepanelViewRequest } from "@/utils/config";
+import { languageName } from "@heard/shared";
+import { AppearancePage } from "@/components/AppearancePage";
+import { CaptionsControl } from "@/components/CaptionsControl";
+import { Header, LinkRow, NOTE, PRIMARY_BUTTON } from "@/components/controls";
+import {
+  needsKey,
+  useActiveTab,
+  useCaptionSettings,
+  useCaptionsFollowDub,
+  useCommands,
+  useServerStatus,
+  useServerUrl,
+  useSession,
+  useUserKey,
+} from "@/components/hooks";
+import { ErrorNotice, NeedsKey } from "@/components/Notices";
+import { ProfanityFilter } from "@/components/ProfanityFilter";
+import { SettingsPage } from "@/components/SettingsPages";
+import { useDubSettings } from "@/components/useDubbing";
 import { useI18n } from "@/components/useI18n";
+import { restrictedReason, SESSION_KEYS, type SidepanelViewRequest } from "@/utils/config";
 import { describeError, isKeyError, isNeedsKey } from "@/utils/messages";
 
+/** Start and stop Heard, and make quick adjustments. Anything longer opens the side panel. */
 export default function App() {
   const tab = useActiveTab();
   const { snap, loaded, capturing } = useSession();
@@ -15,7 +32,12 @@ export default function App() {
   const server = useServerStatus(serverUrl, userKey.loaded && !userKey.hasKey);
   const missingKey = needsKey(userKey.hasKey, server.status);
   const cmd = useCommands();
-  const { t, ui } = useI18n();
+  const i18n = useI18n();
+  const { t, ui } = i18n;
+  const [settings, setSettings] = useCaptionSettings();
+  const [follow, setFollow] = useCaptionsFollowDub();
+  const [dubSettings] = useDubSettings();
+  const [page, setPage] = useState<"main" | "appearance" | "settings">("main");
 
   const status = snap.transcript.status;
   const here = tab?.id !== undefined && snap.tabId === tab.id;
@@ -25,153 +47,125 @@ export default function App() {
   const sessionError = here && status === "error" ? snap.transcript.error : null;
   const error = cmd.error ? describeError(t, cmd.error) : sessionError;
   const keyAction = cmd.error ? isNeedsKey(cmd.error) : isKeyError(sessionError);
-  const showWebLink = !userKey.hasKey && (server.status === "ready" || server.status === "no_server_key" || server.status === "unknown");
+  const dubbing = onHere && snap.dub.status !== "off" && snap.dub.status !== "unavailable";
 
-  const toggle = () => {
+  /** Call straight from a click: Chrome only opens the side panel during a user gesture. */
+  const openPanel = (view: SidepanelViewRequest["view"], thenClose = true) => {
     if (!tab?.id) return;
-    if (onHere) {
-      void cmd.stop();
-      return;
-    }
-    // Starting opens the transcript panel too. sidePanel.open must run synchronously inside the
-    // click (user gesture), so it goes first; the popup closes only once capture has started,
-    // so a start error stays visible here.
-    const panel = browser.sidePanel.open({ tabId: tab.id }).then(
-      () => true,
-      (err: unknown) => {
-        console.warn("Heard: could not open the side panel", err);
-        return false;
-      },
-    );
-    void cmd.start(tab.id).then(async (ok) => {
-      if (ok && (await panel)) window.close();
-    });
-  };
-
-  const openPanel = (view?: "settings") => {
-    if (!tab?.id) return;
-    // Tell the panel which view to show; it reads (and clears) this when it opens.
-    if (view) {
-      const request: SidepanelViewRequest = { view, windowId: tab.windowId, at: Date.now() };
-      void browser.storage.session.set({ [SESSION_KEYS.sidepanelView]: request });
-    }
-    // Must run synchronously inside the click (user gesture) — no awaits before it.
+    // The panel reads this when it opens (it can't be messaged before that).
+    const request: SidepanelViewRequest = { view, windowId: tab.windowId, at: Date.now() };
+    void browser.storage.session.set({ [SESSION_KEYS.sidepanelView]: request });
     browser.sidePanel.open({ tabId: tab.id }).then(
-      () => window.close(),
+      () => thenClose && window.close(),
       (err: unknown) => console.warn("Heard: could not open the side panel", err),
     );
   };
 
-  const statusLine = (() => {
-    if (!loaded) return t.popup.checking;
-    if (restricted) return t.errors[restricted];
+  const start = () => {
+    if (!tab?.id) return;
+    // Captions are translated by the side panel, so a saved translation needs it open.
+    if (settings?.enabled && settings.captionLanguage) openPanel("transcript", false);
+    void cmd.start(tab.id);
+  };
+
+  const main = () => {
+    if (!loaded || !settings) return null;
     if (onHere) {
-      if (status === "live") return t.popup.live;
-      if (status === "connecting") return t.popup.connecting;
-      if (status === "reconnecting") return t.popup.reconnecting;
-      return ui.status.status[status];
+      return (
+        <>
+          {(status === "connecting" || status === "reconnecting") && (
+            <p role="status" className={NOTE}>
+              {t.popup[status]}
+            </p>
+          )}
+          <div>
+            <CaptionsControl
+              settings={settings}
+              onChange={setSettings}
+              boxHidden={snap.overlayHidden}
+              onShowBox={() => void cmd.showOverlay()}
+              dubLanguage={dubbing ? dubSettings.language : null}
+              follow={follow}
+              onFollowChange={setFollow}
+              locale={i18n.locale}
+              onTranslate={() => openPanel("transcript")}
+              t={t}
+              ui={ui}
+            />
+            <LinkRow label={t.controls.appearance} onClick={() => setPage("appearance")} testId="appearance" />
+          </div>
+          <div className="border-t border-ink-700 pt-3">
+            <LinkRow
+              strong
+              label={ui.dubbing.title}
+              value={dubbing ? (ui.language.languageName ?? languageName)(dubSettings.language) : ui.dubbing.status.off}
+              onClick={() => openPanel("dubbing")}
+              testId="dubbing"
+            />
+            {dubbing && (
+              <p role="status" className="mb-1 flex justify-between gap-3 text-xs text-ink-300">
+                <span className={snap.dub.status === "playing" ? "text-accent" : ""}>{ui.dubbing.status[snap.dub.status]}</span>
+                {snap.dub.delayMs !== null && <span className="tabular-nums">{ui.dubbing.delay(snap.dub.delayMs / 1000)}</span>}
+              </p>
+            )}
+            <ProfanityFilter t={t} />
+          </div>
+          <div className="border-t border-ink-700 pt-3">
+            <LinkRow strong label={t.controls.openTranscript} onClick={() => openPanel("transcript")} testId="open-transcript" />
+          </div>
+        </>
+      );
     }
-    if (elsewhere) return t.popup.elsewhere(snap.tabTitle);
-    return t.popup.idle;
-  })();
+    if (missingKey && !error && !restricted) {
+      return (
+        <NeedsKey t={t} onAdd={() => openPanel("key")}>
+          {server.status === "no_server_key" ? t.popup.noServerKey : t.popup.noServer}
+        </NeedsKey>
+      );
+    }
+    return (
+      <div className="space-y-3 text-center">
+        <button type="button" data-testid="start" onClick={start} disabled={!tab?.id || Boolean(restricted) || cmd.pending} className={PRIMARY_BUTTON}>
+          {cmd.pending ? t.controls.starting : t.controls.start}
+        </button>
+        <p className="text-sm text-ink-300" aria-live="polite">
+          {restricted ? t.errors[restricted] : elsewhere ? t.popup.elsewhere(snap.tabTitle) : t.controls.startNote}
+        </p>
+        <p className="text-xs leading-relaxed text-ink-400">{t.common.privacy}</p>
+      </div>
+    );
+  };
 
   return (
     <div className="w-[340px] space-y-3 p-4">
-      <header className="flex items-center justify-between">
-        <Wordmark />
-        <StatusBadge status={capturing || here ? status : "idle"} labels={ui.status} />
-      </header>
-
-      <section className="rounded-2xl bg-ink-850 p-4">
-        <div className="flex items-center gap-3">
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${onHere ? "bg-accent text-accent-ink" : "bg-ink-800 text-ink-300"}`}>
-            <CaptionsIcon size={20} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-semibold text-ink-100">{t.popup.title}</p>
-            <p className="truncate text-xs text-ink-400" title={tab?.title}>
-              {tab?.title || t.common.thisTab}
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={onHere}
-            aria-label={onHere ? t.popup.stop : t.popup.start}
-            disabled={!tab?.id || Boolean(restricted) || cmd.pending || !loaded}
-            onClick={toggle}
-            className={`relative h-8 w-14 shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 ${
-              onHere ? "bg-accent" : "bg-ink-600"
-            }`}
-          >
-            <span
-              className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${onHere ? "left-7" : "left-1"} ${cmd.pending ? "animate-pulse" : ""}`}
-            />
-          </button>
-        </div>
-        <p className={`mt-3 text-xs leading-relaxed ${restricted ? "text-accent" : "text-ink-300"}`} aria-live="polite">
-          {statusLine}
-        </p>
-        {error && (
-          <div role="alert" className="mt-2 rounded-lg bg-live/10 px-3 py-2 text-xs leading-relaxed text-live">
-            <p>{error}</p>
-            {keyAction && (
-              <button type="button" onClick={() => openPanel("settings")} className="mt-1.5 font-semibold underline hover:no-underline">
-                {userKey.hasKey ? t.common.checkKey : t.common.addDeepgramKey}
-              </button>
-            )}
-          </div>
-        )}
-        {missingKey && !capturing && !error && !restricted && (
-          <div data-testid="needs-key" className="mt-2 rounded-lg bg-ink-800 px-3 py-2.5 text-xs leading-relaxed text-ink-200">
-            <p>
-              <span className="font-semibold text-ink-100">{t.common.addKeyTitle}</span>{" "}
-              {server.status === "no_server_key" ? t.popup.noServerKey : t.popup.noServer}
-            </p>
-            <button type="button" onClick={() => openPanel("settings")} className="mt-1.5 font-semibold text-accent hover:underline">
-              {t.common.addKeyLink}
-            </button>
-          </div>
-        )}
-      </section>
-
-      <section className="rounded-2xl bg-ink-850 p-4">
-        <SwearSwitch />
-      </section>
-
-      {onHere && snap.overlayHidden && (
-        <button
-          type="button"
-          onClick={() => void cmd.showOverlay()}
-          className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-accent-ink hover:bg-accent-strong"
-        >
-          <CaptionsIcon size={16} /> {t.popup.showOverlay}
-        </button>
+      <Header
+        t={t}
+        running={onHere}
+        pending={cmd.pending}
+        onStop={() => {
+          setPage("main");
+          void cmd.stop();
+        }}
+        onSettings={() => setPage(page === "settings" ? "main" : "settings")}
+      />
+      {error && (
+        <ErrorNotice error={error} action={keyAction ? (userKey.hasKey ? t.common.checkKey : t.common.addDeepgramKey) : null} onAction={() => openPanel("key")} />
       )}
-
-      <div className="grid gap-1.5">
-        <button
-          type="button"
-          onClick={() => openPanel()}
-          disabled={!tab?.id}
-          className="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm text-ink-200 ring-1 ring-ink-700 hover:bg-ink-800 disabled:opacity-40"
-        >
-          <PanelIcon size={16} /> {t.popup.openPanel}
-        </button>
-        {showWebLink && (
-          <button
-            type="button"
-            onClick={() => serverUrl && void browser.tabs.create({ url: serverUrl })}
-            className="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm text-ink-200 ring-1 ring-ink-700 hover:bg-ink-800"
-          >
-            <ExternalIcon size={16} /> {t.popup.openWeb}
-          </button>
-        )}
-      </div>
-
-      <p className="text-[11px] leading-relaxed text-ink-500">
-        {t.common.privacy}
-      </p>
+      {page === "main" && <div className={`space-y-3 ${onHere ? "border-t border-ink-700 pt-3" : ""}`}>{main()}</div>}
+      {page === "appearance" && settings && <AppearancePage settings={settings} onChange={setSettings} onBack={() => setPage("main")} t={t} ui={ui} />}
+      {page === "settings" && (
+        <SettingsPage
+          t={t}
+          setting={i18n.setting}
+          auto={i18n.auto}
+          onLanguageChange={i18n.setLanguage}
+          hasKey={userKey.hasKey}
+          serverUrl={serverUrl}
+          onKey={() => openPanel("key")}
+          onServer={() => openPanel("server")}
+          onBack={() => setPage("main")}
+        />
+      )}
     </div>
   );
 }

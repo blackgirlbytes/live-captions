@@ -219,6 +219,18 @@ export class TranslationEngine {
     else if (event.type === "caption") this.queueCaption(event.caption);
   }
 
+  /**
+   * Translate lines spoken before this language was chosen: newest first, one at a time so
+   * live captions don't wait behind a long transcript. Stops when the language changes.
+   */
+  async catchUp(lines: readonly TranscriptLine[]): Promise<void> {
+    const generation = this.generation;
+    for (const line of [...lines].reverse()) {
+      if (!this.target || generation !== this.generation) return;
+      await this.translateLine(line);
+    }
+  }
+
   private sourceFor(detected: string | undefined): string | null {
     const code = this.spoken === AUTO_LANGUAGE ? detected : this.spoken;
     return code ? translatorCode(code) : null;

@@ -149,7 +149,7 @@ Build the extension:
 npm run build -w @heard/extension
 ```
 
-Load `apps/extension/.output/chrome-mv3` from `chrome://extensions` with **Developer mode** enabled. Open a tab with speech, select the Heard toolbar icon, add your Deepgram key in the side panel's **Settings**, and turn **AI captions** on. You should see a `LIVE` badge, a caption box on the page, and transcript lines in the side panel.
+Load `apps/extension/.output/chrome-mv3` from `chrome://extensions` with **Developer mode** enabled. Open a tab with speech, select the Heard toolbar icon, add your Deepgram key in **Settings** (the gear), and press **Start Heard**. You should see a `LIVE` badge, a caption box on the page, and transcript lines in the side panel.
 
 The extension changes the capture and display surfaces, not the Deepgram pipeline:
 

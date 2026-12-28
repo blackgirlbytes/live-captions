@@ -15,6 +15,7 @@ import {
   getUserKey,
   maskKey,
   probeServer,
+  SESSION_KEYS,
   STORAGE_KEYS,
   type ServerStatus,
 } from "@/utils/config";
@@ -46,6 +47,7 @@ export function useSession({ translate = false }: { translate?: boolean } = {}) 
   const [loaded, setLoaded] = useState(false);
   const overrideRef = useRef<string | null>(null);
   const configureRef = useRef<() => void>(() => undefined);
+  const engineRef = useRef<TranslationEngine | null>(null);
   const setCaptionOverride = useCallback((language: string | null) => {
     if (overrideRef.current === language) return;
     overrideRef.current = language;
@@ -67,6 +69,7 @@ export function useSession({ translate = false }: { translate?: boolean } = {}) 
           }
         })
       : null;
+    engineRef.current = engine;
     const configure = () =>
       void getCaptionSettings().then((s) => alive && engine?.configure(s.spokenLanguage, overrideRef.current ?? s.captionLanguage));
     configureRef.current = configure;
@@ -101,8 +104,6 @@ export function useSession({ translate = false }: { translate?: boolean } = {}) 
         const merged = early.reduce((acc, fn) => fn(acc), s);
         setSnap(merged);
         setLoaded(true);
-        // Translate what was said before this panel opened.
-        for (const line of merged.transcript.lines) engine?.handle({ type: "line", line });
         if (merged.transcript.caption.text) engine?.handle({ type: "caption", caption: merged.transcript.caption });
       });
     return () => {
@@ -111,6 +112,14 @@ export function useSession({ translate = false }: { translate?: boolean } = {}) 
       if (engine) browser.storage.onChanged.removeListener(onSettings);
     };
   }, [translate]);
+
+  // Translate what was said before this panel opened, or before the caption language changed.
+  const target = snap.transcript.translation?.target ?? null;
+  const linesRef = useRef(snap.transcript.lines);
+  linesRef.current = snap.transcript.lines;
+  useEffect(() => {
+    if (loaded && target) void engineRef.current?.catchUp(linesRef.current);
+  }, [loaded, target]);
 
   return { snap, loaded, capturing: isCapturing(snap.transcript.status), setCaptionOverride };
 }
@@ -183,6 +192,29 @@ export function useSilenceSwears() {
   }, []);
 
   return [on, update] as const;
+}
+
+/** Whether captions and the transcript use live dubbing's language while it's on. Shared by the popup and side panel. */
+export function useCaptionsFollowDub() {
+  const [follow, setFollow] = useState(true);
+
+  useEffect(() => {
+    const read = () =>
+      void browser.storage.session.get(SESSION_KEYS.captionsFollowDub).then((r) => setFollow(r[SESSION_KEYS.captionsFollowDub] !== false));
+    read();
+    const onChanged = (changes: Record<string, unknown>, area: string) => {
+      if (area === "session" && SESSION_KEYS.captionsFollowDub in changes) read();
+    };
+    browser.storage.onChanged.addListener(onChanged);
+    return () => browser.storage.onChanged.removeListener(onChanged);
+  }, []);
+
+  const update = useCallback((next: boolean) => {
+    setFollow(next);
+    void browser.storage.session.set({ [SESSION_KEYS.captionsFollowDub]: next });
+  }, []);
+
+  return [follow, update] as const;
 }
 
 export function useServerUrl() {

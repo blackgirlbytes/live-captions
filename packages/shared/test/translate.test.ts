@@ -117,6 +117,20 @@ describe("TranslationEngine", () => {
     expect(state.translation.caption).toBe("hello");
   });
 
+  it("catches up on lines spoken before the language was chosen, newest first, until it changes", async () => {
+    fakeTranslator(["it>en"]);
+    const done: string[] = [];
+    const engine: TranslationEngine = new TranslationEngine((e) => {
+      if (e.type !== "line-translated") return;
+      done.push(e.id);
+      if (e.id === "b") engine.configure("it", "");
+    });
+    engine.configure("it", "en");
+    const line = (id: string) => ({ id, text: "ciao", start: 0, end: 1, mediaStart: null, mediaEnd: null, createdAt: 0 });
+    await engine.catchUp(["a", "b", "c"].map(line));
+    expect(done).toEqual(["c", "b"]);
+  });
+
   it("reports a pair that needs a download and shows the original meanwhile", async () => {
     fakeTranslator([]);
     let state = initialTranscriptState();

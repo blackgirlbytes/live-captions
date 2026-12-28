@@ -18,6 +18,7 @@ interface Frame {
 /** Copies are kept at 720p: about 2 seconds of full-size 4K frames would fill the memory. */
 const MAX_HEIGHT = 720;
 const MAX_FRAMES = 240;
+const LOOP_MARGIN_SECONDS = 0.5;
 
 export function createLatePicture(send: (change: PlaybackChange) => void) {
   let delay: number | null = null;
@@ -74,6 +75,8 @@ function attach(video: HTMLVideoElement, getDelay: () => number, send: (change: 
   let frameRequest = 0;
   let paintRequest = 0;
   let attached = true;
+  /** Position of the newest frame, to tell a loop from a skip. */
+  let lastPosition = 0;
 
   const size = () => {
     const scale = Math.min(1, MAX_HEIGHT / video.videoHeight);
@@ -130,8 +133,13 @@ function attach(video: HTMLVideoElement, getDelay: () => number, send: (change: 
     if (!isStopped()) release();
   };
   const onJump = () => {
-    dropFrames();
-    send({ flush: true });
+    // A looping video (every YouTube Short) seeks from its end to its start. Its last seconds
+    // haven't been seen or heard yet, and the start follows on from them.
+    const looped = video.currentTime < LOOP_MARGIN_SECONDS && lastPosition > video.duration - LOOP_MARGIN_SECONDS;
+    if (!looped) {
+      dropFrames();
+      send({ flush: true });
+    }
     onStop();
   };
   const dropFrames = () => {
@@ -141,6 +149,7 @@ function attach(video: HTMLVideoElement, getDelay: () => number, send: (change: 
 
   const onFrame: VideoFrameRequestCallback = (_now, meta) => {
     frameRequest = video.requestVideoFrameCallback(onFrame);
+    lastPosition = meta.mediaTime;
     // Live streams can resume after buffering without a "playing" event; frames prove it.
     if (!video.paused && !video.seeking) release();
     const { width, height } = size();
